@@ -78,6 +78,11 @@ class TestBenchAPI(unittest.TestCase):
         self.assertFalse(data["targets"][0]["capabilities"]["gpuDeviceSelection"])
         self.assertEqual(data["gpus"][0]["vendor"], "amd")
 
+    def test_amd_snapshot_never_calls_nvidia_smi(self):
+        with patch.object(app, "smi", side_effect=AssertionError("nvidia-smi called")) as smi:
+            self.assertEqual(benchmarks._smi_snapshot(), "")
+        smi.assert_not_called()
+
     def test_exact_target_and_model_validation(self):
         self.assertEqual(self.client.post("/api/bench", json={"models": ["same/model"]}).status_code, 400)
         self.assertEqual(self.client.post("/api/bench", json={

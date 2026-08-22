@@ -12,6 +12,7 @@ from backend import bench
 from backend.bench_targets import (
     LlamaSwapAdapter,
     OpenAICompatibleAdapter,
+    TargetCompatibilityError,
     TargetConfigError,
     TargetSpec,
     load_target_specs,
@@ -24,7 +25,12 @@ class FakeTargetHandler(BaseHTTPRequestHandler):
         {"id": "same/model", "owned_by": "local", "status": {"value": "unloaded"}}
     ]}
     malformed_models = False
+    chat_unsupported = False
+    reject_seed = False
+    reject_stream_options = False
+    malformed_stream = False
     generated = []
+    generated_paths = []
 
     def log_message(self, *_args):
         pass
@@ -59,13 +65,30 @@ class FakeTargetHandler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length") or 0)
         body = json.loads(self.rfile.read(length) or b"{}")
         self.generated.append(body)
-        if self.path != "/v1/chat/completions":
+        self.generated_paths.append(self.path)
+        if self.path not in ("/v1/chat/completions", "/v1/completions"):
             self._json(404, {"error": "not found"})
+            return
+        if self.path == "/v1/chat/completions" and self.chat_unsupported:
+            self._json(404, {"error": "chat endpoint is unavailable"})
+            return
+        if self.reject_seed and "seed" in body:
+            self._json(400, {"error": "seed is not supported"})
+            return
+        if self.reject_stream_options and "stream_options" in body:
+            self._json(400, {"error": "stream_options is not supported"})
             return
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.end_headers()
-        first = {"choices": [{"delta": {"reasoning_content": "hello"}}]}
+        if self.malformed_stream:
+            self.wfile.write(b"data: {definitely-not-json}\n\n")
+            self.wfile.flush()
+            return
+        if self.path == "/v1/chat/completions":
+            first = {"choices": [{"delta": {"reasoning_content": "hello"}}]}
+        else:
+            first = {"choices": [{"text": "hello"}]}
         final = {"choices": [],
                  "usage": {"prompt_tokens": 11, "completion_tokens": 2},
                  "timings": {"prompt_n": 11, "prompt_ms": 22,
@@ -81,7 +104,12 @@ class FakeTargetHandler(BaseHTTPRequestHandler):
 class FakeServer:
     def __enter__(self):
         FakeTargetHandler.generated = []
+        FakeTargetHandler.generated_paths = []
         FakeTargetHandler.malformed_models = False
+        FakeTargetHandler.chat_unsupported = False
+        FakeTargetHandler.reject_seed = False
+        FakeTargetHandler.reject_stream_options = False
+        FakeTargetHandler.malformed_stream = False
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), FakeTargetHandler)
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
@@ -189,6 +217,49 @@ class TestAdapters(unittest.TestCase):
         self.assertEqual(FakeTargetHandler.generated[0]["model"], "same/model")
         self.assertEqual(FakeTargetHandler.generated[0]["stream_options"],
                          {"include_usage": True})
+
+    def test_generation_falls_back_from_chat_to_completions(self):
+        with FakeServer() as fake:
+            FakeTargetHandler.chat_unsupported = True
+            spec = TargetSpec("generic", "Generic", "openai-compatible", fake.url)
+            result = OpenAICompatibleAdapter(spec).generate("same/model", "prompt", 8)
+        self.assertEqual(FakeTargetHandler.generated_paths,
+                         ["/v1/chat/completions", "/v1/completions"])
+        self.assertEqual(result["request"]["path"], "/v1/completions")
+        self.assertEqual(result["gen_tps"], 50.0)
+
+    def test_generation_retries_without_unsupported_seed(self):
+        with FakeServer() as fake:
+            FakeTargetHandler.reject_seed = True
+            spec = TargetSpec("generic", "Generic", "openai-compatible", fake.url)
+            result = OpenAICompatibleAdapter(spec).generate("same/model", "prompt", 8)
+        self.assertEqual(len(FakeTargetHandler.generated), 2)
+        self.assertIn("seed", FakeTargetHandler.generated[0])
+        self.assertNotIn("seed", FakeTargetHandler.generated[1])
+        self.assertFalse(result["request"]["seed_supported"])
+
+    def test_generation_retries_without_unsupported_stream_options(self):
+        with FakeServer() as fake:
+            FakeTargetHandler.reject_stream_options = True
+            spec = TargetSpec("generic", "Generic", "openai-compatible", fake.url)
+            result = OpenAICompatibleAdapter(spec).generate("same/model", "prompt", 8)
+        self.assertEqual(len(FakeTargetHandler.generated), 2)
+        self.assertIn("stream_options", FakeTargetHandler.generated[0])
+        self.assertNotIn("stream_options", FakeTargetHandler.generated[1])
+        self.assertFalse(result["request"]["usage_stream_supported"])
+
+    def test_malformed_stream_is_an_explicit_compatibility_error(self):
+        with FakeServer() as fake:
+            FakeTargetHandler.malformed_stream = True
+            spec = TargetSpec("generic", "Generic", "openai-compatible", fake.url)
+            with self.assertRaisesRegex(TargetCompatibilityError, "malformed JSON"):
+                OpenAICompatibleAdapter(spec).generate("same/model", "prompt", 8)
+
+    def test_llama_swap_unload_is_inert(self):
+        with FakeServer() as fake:
+            spec = TargetSpec("swap", "llama-swap", "llama-swap", fake.url)
+            self.assertFalse(LlamaSwapAdapter(spec).unload("same/model"))
+        self.assertEqual(FakeTargetHandler.generated, [])
 
 
 class TestGenericMethodology(unittest.TestCase):
