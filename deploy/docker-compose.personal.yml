@@ -4,3 +4,6 @@ services:
     environment:
       ALLOW_SELF_UPDATE: "0"
       CHECK_UPDATES: "false"
+      BENCH_ENABLED: "true"
+      BENCH_TARGETS_FILE: "/data/benchmark-targets.json"
+      BENCH_ALLOW_REMOTE_TARGETS: "0"
