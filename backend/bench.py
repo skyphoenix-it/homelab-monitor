@@ -166,15 +166,25 @@ def parse_openai_timing(payload, generated_text, ttft_ms, total_ms):
     usage = data.get("usage") if isinstance(data.get("usage"), dict) else {}
     predicted_n = _number(timings.get("predicted_n"))
     predicted_ms = _number(timings.get("predicted_ms"))
+    predicted_per_second = _number(timings.get("predicted_per_second"))
     prompt_n = _number(timings.get("prompt_n"))
     prompt_ms = _number(timings.get("prompt_ms"))
+    prompt_per_second = _number(timings.get("prompt_per_second"))
     completion_tokens = _number(usage.get("completion_tokens"))
     prompt_tokens = _number(usage.get("prompt_tokens"))
 
     gen_tps = prompt_tps = None
     timing_source = "unavailable"
     generated_tokens = None
-    if predicted_n is not None and predicted_n >= 0 and predicted_ms and predicted_ms > 0:
+    if predicted_n is not None and predicted_n >= 0 and predicted_per_second and predicted_per_second > 0:
+        gen_tps = round(predicted_per_second, 3)
+        generated_tokens = int(predicted_n)
+        timing_source = "llama.cpp-native"
+    elif (predicted_n is not None and predicted_n >= 2 and predicted_ms and
+          predicted_ms >= 1.0):
+        # Older llama.cpp builds may omit predicted_per_second.  Derive it only
+        # from a meaningful multi-token window: some builds report 0.001 ms for
+        # a one-token completion, which would fabricate a million tok/s.
         gen_tps = round(predicted_n / (predicted_ms / 1000.0), 3)
         generated_tokens = int(predicted_n)
         timing_source = "llama.cpp-native"
@@ -185,7 +195,10 @@ def parse_openai_timing(payload, generated_text, ttft_ms, total_ms):
         gen_tps = round(completion_tokens / (duration_ms / 1000.0), 3)
         generated_tokens = int(completion_tokens)
         timing_source = "client-stream" if ttft_ms is not None else "client-total"
-    if prompt_n is not None and prompt_n >= 0 and prompt_ms and prompt_ms > 0:
+    if prompt_n is not None and prompt_n >= 0 and prompt_per_second and prompt_per_second > 0:
+        prompt_tps = round(prompt_per_second, 3)
+        prompt_tokens = int(prompt_n)
+    elif prompt_n is not None and prompt_n >= 0 and prompt_ms and prompt_ms > 0:
         prompt_tps = round(prompt_n / (prompt_ms / 1000.0), 3)
         prompt_tokens = int(prompt_n)
     elif prompt_tokens is not None:
