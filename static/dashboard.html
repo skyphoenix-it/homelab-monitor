@@ -689,26 +689,28 @@ th{font-size:10px;text-transform:uppercase;letter-spacing:.05em}
 .mdet .kv .vv{font-family:var(--mono);font-size:14px;margin-top:2px}
 .mspark{width:100%;height:48px;display:block;background:var(--card);border:1px solid var(--bd);border-radius:6px;margin-top:4px}
 .mspark-cap{color:var(--mut);font-size:11px;margin-top:5px}
-/* AgentTeam model operations — stable, no animated number tweening. */
-.at-head{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}.at-head h2{margin:0}.at-head .btn{margin-left:4px}
+/* AgentTeam model operations — built from the same visual grammar as the rest
+   of HomeLab Monitor. Live values update in place; no number tweening. */
+.at-card-h{flex-wrap:wrap}.at-card-h .ch-meta{white-space:nowrap}
+.at-policy{margin:0 0 12px}.at-policy .ic{color:var(--ok)}
 .at-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
-.at-summary .kpi{min-width:0}.at-summary .kpi .v{font-size:18px}.at-summary .kpi .l{white-space:normal}
-.at-resources{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-bottom:12px}
-.at-resource{padding:10px 11px;border:1px solid var(--bd);border-radius:7px;background:var(--inset);font-variant-numeric:tabular-nums}
-.at-resource-h{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:650}.at-resource small{display:block;color:var(--mut);margin-top:5px}
+.at-summary .kpi{min-width:0}.at-summary .kpi .v{font-size:18px}.at-summary .kpi .l{white-space:normal}.at-summary .kpi .s{font-size:10px}
+.at-resources{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}
+.at-resource{flex:1 1 190px;min-width:170px}.at-resource small{display:block;color:var(--mut);margin-top:5px;font-size:10px}
 .at-meter{height:6px;background:var(--free);border-radius:4px;overflow:hidden;margin-top:7px}.at-meter i{display:block;height:100%;background:var(--accent)}
 .at-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,34%);gap:12px;align-items:start}
 .at-model-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:8px}
-.at-model{display:grid;gap:8px;text-align:left;padding:11px;border:1px solid var(--bd);border-radius:8px;background:var(--inset);color:var(--tx);cursor:pointer;min-width:0}
-.at-model:hover,.at-model.on{border-color:var(--accent)}.at-model.on{box-shadow:inset 3px 0 var(--accent)}
+.at-model{font:inherit;text-align:left;color:var(--tx);min-width:0;width:100%}.at-model.sel{box-shadow:inset 3px 0 var(--ok)}
 .at-model-h{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.at-model-h>span:first-child{min-width:0}.at-model strong,.at-model code{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.at-model code{color:var(--mut);font-size:10px;margin-top:2px}
 .at-specs{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}.at-specs span{min-width:0;color:var(--mut);font-size:10px;text-transform:uppercase}.at-specs b{display:block;color:var(--tx);font-family:var(--mono);font-size:11px;text-transform:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
-.at-detail{border:1px solid var(--bd);border-radius:8px;background:var(--inset);padding:12px;position:sticky;top:68px;min-width:0}
-.at-detail h3{font-size:14px;margin:2px 0}.at-detail code{font-size:10px;color:var(--mut);overflow-wrap:anywhere}.at-detail dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:5px 8px;margin:12px 0;font-size:11px}.at-detail dt{color:var(--mut)}.at-detail dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.at-model-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--bd);padding-top:7px;font-size:10px}
+.at-detail{border:1px solid var(--bd);border-radius:10px;background:rgba(127,127,127,.04);padding:12px;position:sticky;top:68px;min-width:0}
+.at-detail h3{font-size:14px;margin:2px 0}.at-detail code{font-size:10px;color:var(--mut);overflow-wrap:anywhere}
+.at-detail-h{display:flex;justify-content:space-between;gap:8px}.at-kv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}.at-kv{min-width:0}.at-kv .k{color:var(--mut);font-size:10px;text-transform:uppercase;letter-spacing:.04em}.at-kv .vv{font-family:var(--mono);font-size:12px;margin-top:2px;overflow-wrap:anywhere}
 .at-actions{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.at-actions .btn{flex:1 1 auto}.at-context{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin:9px 0}.at-context select{min-width:0}
 .at-danger{border:1px solid color-mix(in srgb,var(--crit) 45%,var(--bd));border-radius:7px;margin-top:10px;background:var(--critbg)}.at-danger summary{padding:9px;color:var(--crit);cursor:pointer;font-weight:650}.at-danger>div{display:grid;gap:7px;padding:9px;border-top:1px solid color-mix(in srgb,var(--crit) 35%,var(--bd))}.at-danger input{width:100%}
-.at-routing{margin-top:12px}.at-routing summary{cursor:pointer;font-weight:650}.at-routing table{margin-top:10px}.at-routing select{width:100%;min-width:240px}
-.at-activity{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.at-activity>div{border:1px solid var(--bd);border-radius:7px;padding:10px;background:var(--inset);min-width:0}.at-activity h3{font-size:11px;margin:0 0 7px;text-transform:uppercase;color:var(--mut)}.at-event{padding:6px 0;border-top:1px solid var(--bd);font-size:11px;overflow:hidden;text-overflow:ellipsis}.at-event:first-of-type{border-top:0}.at-event small{display:block;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.at-section{margin-top:12px;border-top:1px solid var(--bd);padding-top:11px}.at-section>summary{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:650;list-style:none}.at-section>summary::-webkit-details-marker{display:none}.at-section>summary::before{content:'▸';color:var(--mut);font-size:10px}.at-section[open]>summary::before{content:'▾'}.at-section>summary .pill{margin-left:auto;font-weight:400}.at-section table{margin-top:10px}.at-section select{width:100%;min-width:240px}
+.at-activity{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.at-activity>div{border:1px solid var(--bd);border-radius:9px;padding:10px;background:rgba(127,127,127,.04);min-width:0}.at-activity h3{font-size:11px;margin:0 0 7px;text-transform:uppercase;color:var(--mut)}.at-event{padding:6px 0;border-top:1px solid var(--bd);font-size:11px;overflow:hidden;text-overflow:ellipsis}.at-event:first-of-type{border-top:0}.at-event small{display:block;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .at-error{padding:12px;border:1px solid var(--warn);border-radius:7px;background:var(--warnbg);color:var(--warn)}
 /* Disk I/O device cards — same building blocks as everywhere else in the app
    (.card/.kpi/.dbar/.pill/.badge/.mspark), just arranged per-device. */
@@ -779,7 +781,7 @@ th{font-size:10px;text-transform:uppercase;letter-spacing:.05em}
   .card{padding:13px 13px}
   .at-summary{grid-template-columns:1fr 1fr}.at-summary .kpi:last-child{grid-column:1/-1}
   .at-layout{grid-template-columns:1fr}.at-detail{position:static;grid-row:1}.at-model-grid{grid-template-columns:1fr}
-  .at-activity{grid-template-columns:1fr}.at-context{grid-template-columns:1fr}.at-detail dl{grid-template-columns:1fr}.at-detail dd{text-align:left;margin-bottom:3px}
+  .at-activity{grid-template-columns:1fr}.at-context{grid-template-columns:1fr}.at-kv-grid{grid-template-columns:1fr 1fr}
 }
 /* ═══════════ light/dark parity — tokenize every surface that was hardcoded ═══════════ */
 a{color:var(--info)}
@@ -1819,11 +1821,13 @@ body.mc-customizing .mc-board .mc-widget{ border-radius:12px }
 <!-- ───────── AI Models ───────── -->
 <section data-tab="models" hidden>
   <div class="card" id="agentteam-model-card">
-    <div class="at-head">
-      <div><h2>🧠 AgentTeam model operations</h2><p class="cap" style="margin:4px 0 0">Exact runtime profiles, local serving state and task routing. No silent model or paid-API fallback.</p></div>
+    <div class="card-h at-card-h">
+      <h2>🧠 Model operations</h2>
+      <span class="ch-meta">AgentTeam · exact runtime profiles</span>
       <span class="ch-space"></span><span class="badge info" id="agentteam-model-status">connecting</span>
       <button class="btn" id="agentteam-model-refresh" type="button">↻ Refresh</button>
     </div>
+    <div class="ins info at-policy"><div class="ic">◎</div><div><div class="t">Exact-profile control</div><div class="d">Live local serving state and task routing. No silent model substitution or paid-API fallback.</div></div></div>
     <div id="agentteam-model-body" style="margin-top:10px"><div class="muted">Reading AgentTeam on the host loopback…</div></div>
   </div>
   <div class="card" id="registry-card" hidden>
@@ -4676,8 +4680,9 @@ function atDuration(v){return v==null?'unknown':v>=1000?(v/1000).toFixed(2)+' s'
 function atPercent(used,total){return used==null||total==null||total<=0?null:Math.max(0,Math.min(100,used/total*100));}
 function atState(m){if(m.serving&&m.serving.busy)return 'BUSY';if(m.serving&&m.serving.loaded)return 'LOADED';if(m.ready)return 'READY';return 'OFFLINE';}
 function atBadge(state){const s=(state||'unknown').toUpperCase(),cl=['READY','LOADED','COMPLETED','OK'].includes(s)?'ok':['BUSY','RUNNING'].includes(s)?'warn':['OFFLINE','FAILED','ERROR','UNAVAILABLE'].includes(s)?'crit':'info';return `<span class="badge ${cl}">${esc(s.replaceAll('_',' '))}</span>`;}
-function atKpi(label,value,detail){return `<div class="kpi"><div class="l">${esc(label)}</div><div class="v">${esc(String(value))}</div><div class="muted" style="font-size:10px">${esc(detail)}</div></div>`;}
-function atResource(label,value,detail){const w=value==null?0:value;return `<div class="at-resource"><div class="at-resource-h"><span>${esc(label)}</span><b>${value==null?'—':Math.round(value)+'%'}</b></div><div class="at-meter"><i style="width:${w}%"></i></div><small>${esc(detail)}</small></div>`;}
+function atKpi(label,value,detail){return `<div class="kpi"><div class="v">${esc(String(value))}</div><div class="l">${esc(label)}</div><div class="s">${esc(detail)}</div></div>`;}
+function atResource(label,value,detail){const w=value==null?0:value;return `<div class="gpu-chip at-resource"><div class="v">${value==null?'—':Math.round(value)+'%'}</div><div class="l">${esc(label)}</div><div class="at-meter"><i style="width:${w}%"></i></div><small>${esc(detail)}</small></div>`;}
+function atKv(label,value){return `<div class="at-kv"><div class="k">${esc(label)}</div><div class="vv">${esc(String(value))}</div></div>`;}
 function atOverviewFromResponse(j){const o=j&&j.overview?j.overview:j;if(!o||!Array.isArray(o.models))throw new Error('AgentTeam returned no model overview');return Object.assign({},o,{available:true,controls_enabled:AT_MODELS?AT_MODELS.controls_enabled:true});}
 function atSelectedModel(){return AT_MODELS&&AT_MODELS.models?AT_MODELS.models.find(m=>m.profileId===AT_SELECTED):null;}
 function renderAgentTeamModels(){
@@ -4696,10 +4701,10 @@ function renderAgentTeamModels(){
     atResource('GPU compute',gpu?gpu.busyPercent:null,gpu?((gpu.temperatureC==null?'temp unknown':Math.round(gpu.temperatureC)+'°C')+' · '+(gpu.powerWatts==null?'power unknown':Math.round(gpu.powerWatts)+' W')):'telemetry unavailable'),
     atResource('System RAM',atPercent(ram.usedBytes,ram.totalBytes),atBytes(ram.usedBytes)+' / '+atBytes(ram.totalBytes)),
   ].join('');
-  const cards=locals.map(m=>`<button type="button" class="at-model ${m.profileId===AT_SELECTED?'on':''}" data-at-profile="${esc(m.profileId)}">
+  const cards=locals.map(m=>`<button type="button" class="gpu-mini at-model ${m.profileId===AT_SELECTED?'sel':''}" data-at-profile="${esc(m.profileId)}">
     <div class="at-model-h"><span><strong>${esc(m.displayName)}</strong><code>${esc(m.profileId)}</code></span>${atBadge(atState(m))}</div>
     <div class="at-specs"><span>Model<b>${esc(m.modelId||'not configured')}</b></span><span>Quantization<b>${esc((m.library||{}).quantization||'unknown')}</b></span><span>Size<b>${atBytes((m.library||{}).modelBytes)}</b></span><span>Context<b>${m.serving&&m.serving.context?Number(m.serving.context).toLocaleString():'unknown'}</b></span></div>
-    <div class="muted" style="display:flex;justify-content:space-between;gap:8px;font-size:10px"><span>${esc((m.serving||{}).runtime||'runtime unknown')}</span><span>${atRate((m.serving||{}).lastTokensPerSecond)}</span></div>
+    <div class="at-model-foot muted"><span>${esc((m.serving||{}).runtime||'runtime unknown')}</span><span>${atRate((m.serving||{}).lastTokensPerSecond)}</span></div>
   </button>`).join('');
   let detail='<div class="muted">Select an exact local profile.</div>';
   if(chosen){
@@ -4707,8 +4712,9 @@ function renderAgentTeamModels(){
     const actionBtn=(key,label)=>`<button type="button" class="btn" data-at-action="${key}" ${!controls||!(a[key]||{}).available?'disabled':''} title="${esc((a[key]||{}).reason||'Unavailable')}">${label}</button>`;
     const ctxOpts=(s.contextOptions||[]).map(v=>`<option value="${v}" ${v===s.context?'selected':''}>${Number(v).toLocaleString()} tokens</option>`).join('');
     const remove=(a.remove_artifact||{}).available&&controls?`<details class="at-danger"><summary>Artifact removal</summary><div><b>Remove the local model artifact</b><span class="muted">Type <code>REMOVE ${esc(chosen.modelId)}</code> exactly.</span><input id="at-remove-confirm" autocomplete="off" spellcheck="false"><button class="btn" id="at-remove-button" type="button" disabled>Remove artifact</button></div></details>`:'';
-    detail=`<div style="display:flex;justify-content:space-between;gap:8px"><div><span class="muted" style="font-size:10px;text-transform:uppercase">Exact runtime profile</span><h3>${esc(chosen.displayName)}</h3><code>${esc(chosen.profileId)}</code></div>${atBadge(atState(chosen))}</div>
-      <dl><dt>Model ID</dt><dd>${esc(chosen.modelId||'unknown')}</dd><dt>Runtime / group</dt><dd>${esc((s.runtime||'unknown')+' / '+(s.group||'none'))}</dd><dt>Quantization</dt><dd>${esc(l.quantization||'unknown')}</dd><dt>Artifact size</dt><dd>${atBytes(l.modelBytes)}</dd><dt>Context</dt><dd>${s.context?Number(s.context).toLocaleString():'unknown'}</dd><dt>Inflight</dt><dd>${s.inflight||0}</dd><dt>Last latency</dt><dd>${atDuration(s.lastLatencyMs)}</dd><dt>Last speed</dt><dd>${atRate(s.lastTokensPerSecond)}</dd><dt>Billing</dt><dd>${esc(chosen.billingMode)}</dd><dt>API fallback</dt><dd style="color:var(--ok)">${chosen.apiFallbackAllowed?'enabled — blocked':'disabled'}</dd></dl>
+    const detailValues=[atKv('Model ID',chosen.modelId||'unknown'),atKv('Runtime / group',(s.runtime||'unknown')+' / '+(s.group||'none')),atKv('Quantization',l.quantization||'unknown'),atKv('Artifact size',atBytes(l.modelBytes)),atKv('Context',s.context?Number(s.context).toLocaleString():'unknown'),atKv('Inflight',s.inflight||0),atKv('Last latency',atDuration(s.lastLatencyMs)),atKv('Last speed',atRate(s.lastTokensPerSecond)),atKv('Billing',chosen.billingMode),atKv('API fallback',chosen.apiFallbackAllowed?'enabled — blocked':'disabled')].join('');
+    detail=`<div class="at-detail-h"><div><span class="muted" style="font-size:10px;text-transform:uppercase">Selected profile</span><h3>${esc(chosen.displayName)}</h3><code>${esc(chosen.profileId)}</code></div>${atBadge(atState(chosen))}</div>
+      <div class="at-kv-grid">${detailValues}</div>
       <div class="at-actions">${actionBtn('warm','Warm')}${actionBtn('unload','Unload')}${actionBtn('verify','Verify')}</div>
       ${ctxOpts&&controls?`<div class="at-context"><select id="at-context-select">${ctxOpts}</select><button class="btn" id="at-context-apply" type="button" ${!(a.set_context||{}).available?'disabled':''}>Apply context</button></div>`:''}
       <div class="cap">Routes: ${chosen.routes&&chosen.routes.length?chosen.routes.map(x=>esc(AT_TASKS[x]||x)).join(' · '):'not selected for AgentTeam work'}</div>${remove}`;
@@ -4718,10 +4724,11 @@ function renderAgentTeamModels(){
     return `<tr><td><b>${esc(AT_TASKS[r.taskType]||r.taskType)}</b></td><td><select data-at-route="${esc(r.taskType)}" ${!controlsReady?'disabled':''}>${opts}</select></td><td><span class="badge ok">no substitution</span></td></tr>`;
   }).join('');
   const act=AT_MODELS.activity||{},activity=(title,items,render)=>`<div><h3>${esc(title)} · ${items.length}</h3>${items.length?items.slice(0,6).map(render).join(''):'<div class="muted">None now</div>'}</div>`;
+  const routingSummary=`<details class="at-section"><summary><span>Agent task routing</span><span class="pill">${(AT_MODELS.routes||[]).length} exact routes</span></summary><div style="overflow-x:auto"><table><thead><tr><th>Work type</th><th>Exact runtime profile</th><th>Policy</th></tr></thead><tbody>${routeRows}</tbody></table></div><p class="cap">Routes accept only enabled, READY profiles with paid API fallback disabled. The fallback profile remains <code>null</code>.</p></details>`;
+  const activitySummary=`<details class="at-section"><summary><span>Recent AgentTeam activity</span><span class="pill">${(act.sessions||[]).length} sessions · ${(act.requests||[]).length} requests · ${(act.events||[]).length} events</span></summary><div class="at-activity">${activity('Agent sessions',act.sessions||[],x=>`<div class="at-event"><b>${esc(x.role+' · '+x.profileId)}</b><small>${esc(x.taskId||x.featureId||x.id)}</small></div>`)}${activity('Router requests',act.requests||[],x=>`<div class="at-event"><b>${esc(x.modelId+' · '+x.status)}</b><small>${atDuration(x.latencyMs)}</small></div>`)}${activity('Runtime events',act.events||[],x=>`<div class="at-event"><b>${esc(x.type)}</b><small>${esc(x.message)}</small></div>`)}</div></details>`;
   host.innerHTML=`<div class="at-summary">${atKpi('LOCAL PROFILES',sum.localProfiles||0,'exact profiles')}${atKpi('READY',(sum.ready||0)+' / '+(sum.localProfiles||0),'available for routing')}${atKpi('LOADED',sum.loaded||0,'resident now')}${atKpi('BUSY',sum.busy||0,(sum.queuedRequests||0)+' queued')}${atKpi('OFFLINE',sum.offline||0,'require attention')}</div>
     <div class="at-resources">${resources}</div><div class="at-layout"><div class="at-model-grid">${cards||'<div class="muted">No local profiles configured.</div>'}</div><aside class="at-detail">${detail}</aside></div>
-    <details class="at-routing"><summary>Agent task routing · ${(AT_MODELS.routes||[]).length} exact routes</summary><div style="overflow-x:auto"><table><thead><tr><th>Work type</th><th>Exact runtime profile</th><th>Policy</th></tr></thead><tbody>${routeRows}</tbody></table></div><p class="cap">Routes accept only enabled, READY profiles with paid API fallback disabled. The fallback profile remains <code>null</code>.</p></details>
-    <div class="at-activity">${activity('Agent sessions',act.sessions||[],x=>`<div class="at-event"><b>${esc(x.role+' · '+x.profileId)}</b><small>${esc(x.taskId||x.featureId||x.id)}</small></div>`)}${activity('Router requests',act.requests||[],x=>`<div class="at-event"><b>${esc(x.modelId+' · '+x.status)}</b><small>${atDuration(x.latencyMs)}</small></div>`)}${activity('Runtime events',act.events||[],x=>`<div class="at-event"><b>${esc(x.type)}</b><small>${esc(x.message)}</small></div>`)}</div>`;
+    ${routingSummary}${activitySummary}`;
   host.querySelectorAll('[data-at-profile]').forEach(el=>el.onclick=()=>{AT_SELECTED=el.dataset.atProfile;localStorage.setItem('hl_agentteam_model',AT_SELECTED);renderAgentTeamModels();});
   host.querySelectorAll('[data-at-action]').forEach(el=>el.onclick=()=>atModelAction(el.dataset.atAction));
   host.querySelectorAll('[data-at-route]').forEach(el=>el.onchange=()=>atSetRoute(el.dataset.atRoute,el.value));
