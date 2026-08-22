@@ -1,4 +1,5 @@
 FROM python:3.12-slim
+ARG HLM_GIT_REVISION=unknown
 WORKDIR /app
 
 # flask = web layer; jeepney = pure-Python D-Bus client used to read systemd
@@ -52,10 +53,12 @@ COPY launch.py             /app/launch.py
 
 # Identifies this image to the official MCP Registry (registry.modelcontextprotocol.io),
 # which validates OCI-packaged servers by matching this label to the published name.
-LABEL io.modelcontextprotocol.server.name="io.github.SikamikanikoBG/homelab-monitor"
+LABEL io.modelcontextprotocol.server.name="io.github.SikamikanikoBG/homelab-monitor" \
+      org.opencontainers.image.revision="${HLM_GIT_REVISION}"
 
 ENV PORT=8099 \
-    MCP_PORT=9810
+    MCP_PORT=9810 \
+    HLM_GIT_REVISION="${HLM_GIT_REVISION}"
 EXPOSE 8099 9810
 
 # Self-healthcheck so the container reports its own status to Docker (and to

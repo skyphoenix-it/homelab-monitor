@@ -230,7 +230,7 @@ class TestOrchestration(unittest.TestCase):
         # Ascending sweep: once a context OOMs, larger ones are not attempted.
         def gen_fn(model, prompt, num_ctx, num_predict, num_gpu, keep_alive):
             if num_ctx >= 8192:
-                raise RuntimeError("HTTP Error 500: Internal Server Error")
+                raise RuntimeError("HTTP Error 500: out of memory allocating KV cache")
             if num_predict <= 8:
                 return {"load_duration": 1_000_000_000}
             return {"eval_count": 100, "eval_duration": 1_000_000_000}

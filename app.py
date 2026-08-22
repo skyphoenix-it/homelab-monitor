@@ -375,15 +375,32 @@ CREATE TABLE IF NOT EXISTS bench_runs(
   family TEXT, param_size TEXT, quant TEXT, size_bytes INTEGER,
   status TEXT NOT NULL, config TEXT, summary TEXT, gpu TEXT, error TEXT,
   created_at INTEGER NOT NULL, started_at INTEGER, ended_at INTEGER,
-  energy_kwh REAL, cost REAL, avg_w REAL);
+  energy_kwh REAL, cost REAL, avg_w REAL,
+  target_id TEXT, adapter_type TEXT, model_display_name TEXT,
+  context_mode TEXT, timing_source TEXT, target_snapshot TEXT,
+  hardware_snapshot TEXT, provenance TEXT, runtime_version TEXT,
+  harness_version TEXT, benchmark_mode TEXT, repetitions INTEGER,
+  peak_w REAL);
 CREATE TABLE IF NOT EXISTS bench_points(
   run_id TEXT NOT NULL, ctx INTEGER, num_gpu INTEGER,
   gen_tps REAL, prompt_tps REAL, load_ms REAL, ttft_ms REAL, total_ms REAL,
   eval_count INTEGER, prompt_eval_count INTEGER,
   vram_mb REAL, ram_offload_mb REAL, total_size_mb REAL, gpu_fraction REAL,
-  fit TEXT, gpus TEXT, ok INTEGER, err TEXT);
+  fit TEXT, gpus TEXT, ok INTEGER, err TEXT,
+  char_per_s REAL, timing_source TEXT, stats TEXT, context_mode TEXT);
+CREATE TABLE IF NOT EXISTS bench_repetitions(
+  run_id TEXT NOT NULL, point_index INTEGER NOT NULL DEFAULT 0,
+  repetition INTEGER NOT NULL, phase TEXT NOT NULL,
+  ctx INTEGER, ok INTEGER NOT NULL, error TEXT,
+  gen_tps REAL, prompt_tps REAL, char_per_s REAL,
+  load_ms REAL, ttft_ms REAL, total_ms REAL,
+  generated_tokens INTEGER, prompt_tokens INTEGER,
+  timing_source TEXT, raw_timing TEXT,
+  started_at REAL, ended_at REAL,
+  PRIMARY KEY(run_id, point_index, repetition, phase));
 CREATE INDEX IF NOT EXISTS idx_bench_points_run ON bench_points(run_id);
 CREATE INDEX IF NOT EXISTS idx_bench_runs_model ON bench_runs(model, created_at);
+CREATE INDEX IF NOT EXISTS idx_bench_repetitions_run ON bench_repetitions(run_id, point_index, repetition);
 """
 # cpu_power/dram_power: measured CPU package / DRAM watts via RAPL (#costs). NULL when unavailable.
 _SAMPLE_MIGRATIONS = ("cpu REAL", "ram_used REAL", "ram_total REAL", "load1 REAL", "ctemp REAL",
@@ -415,13 +432,32 @@ _PROC_MIGRATIONS = ("host TEXT NOT NULL DEFAULT 'local'",)
 # exist. Both the raw table and the rollup gain it.
 _COLUMN_MIGRATIONS = (("host_samples", "gpu_temp REAL"),
                       ("host_samples_1h", "gpu_temp REAL"),
-                      ("gpu_samples_1h", "fan_cnt INTEGER DEFAULT 0"))
+                      ("gpu_samples_1h", "fan_cnt INTEGER DEFAULT 0"),
+                      ("bench_runs", "target_id TEXT"),
+                      ("bench_runs", "adapter_type TEXT"),
+                      ("bench_runs", "model_display_name TEXT"),
+                      ("bench_runs", "context_mode TEXT"),
+                      ("bench_runs", "timing_source TEXT"),
+                      ("bench_runs", "target_snapshot TEXT"),
+                      ("bench_runs", "hardware_snapshot TEXT"),
+                      ("bench_runs", "provenance TEXT"),
+                      ("bench_runs", "runtime_version TEXT"),
+                      ("bench_runs", "harness_version TEXT"),
+                      ("bench_runs", "benchmark_mode TEXT"),
+                      ("bench_runs", "repetitions INTEGER"),
+                      ("bench_runs", "peak_w REAL"),
+                      ("bench_points", "char_per_s REAL"),
+                      ("bench_points", "timing_source TEXT"),
+                      ("bench_points", "stats TEXT"),
+                      ("bench_points", "context_mode TEXT"))
 # Indexes that cover columns added by the migrations above. They cannot live in
 # _DB_SCHEMA: executescript runs BEFORE the ALTERs, so on an existing database
 # the column wouldn't exist yet and the whole script would fail.
 _POST_MIGRATION_INDEXES = (
     "CREATE INDEX IF NOT EXISTS idx_gpus_host_ts ON gpu_samples(host, ts)",
     "CREATE INDEX IF NOT EXISTS idx_proc_host_ts ON proc(host, ts)",
+    "CREATE INDEX IF NOT EXISTS idx_bench_runs_target_model ON bench_runs(target_id, model, created_at)",
+    "CREATE INDEX IF NOT EXISTS idx_bench_repetitions_run ON bench_repetitions(run_id, point_index, repetition)",
 )
 
 def _data_dir():

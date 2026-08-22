@@ -28,6 +28,17 @@ Set these under `environment:` in `docker-compose.yml`. All optional.
 | `MONITOR_IMAGE` | *(unset)* | Used **internally** by the self-update flow to pin an exact image — the versioned `:x.y.z` tag for the upgrade, the previous image ref/digest for a rollback. You normally never set this by hand; left unset, the shipped compose file falls back to the usual `sikamikaniko123/homelab-monitor:latest`. |
 | `SSH_DIR` | `/data/.ssh` | Where the multi-host SSH keypair lives. Persists across rebuilds. |
 | `ENABLE_CONTROLS` | **on** | Turns on the action buttons on the Containers and Services tabs (start/stop/restart, restart policy). Set to `0` to turn them off — see note below. |
+| `BENCH_ENABLED` | `true` | Enables active generation from the Benchmark Lab. Set to `false` to keep stored results visible while preventing new runs. |
+| `BENCH_TARGETS_FILE` | `/data/benchmark-targets.json` | Path to the persistent, credential-free benchmark target manifest. If the file is absent, the legacy configured Ollama endpoint is used. |
+| `BENCH_ALLOW_REMOTE_TARGETS` | `0` | Set to `1` to allow non-loopback target URLs. This is an explicit safety opt-in; remote entries must also declare `billing: "local"`. |
+
+### Benchmark targets
+
+Copy [`deploy/benchmark-targets.example.json`](https://github.com/SikamikanikoBG/homelab-monitor/blob/main/deploy/benchmark-targets.example.json) to the data directory as `benchmark-targets.json`. Target IDs are stable namespaces: the stored identity is always `target_id:model_id`, so identical model names on two runtimes cannot collide.
+
+Supported target types are `ollama`, `llama-swap`, and generic `openai-compatible`. The manifest intentionally has no authentication fields and rejects credentials embedded in URLs. Loopback targets are allowed by default; LAN or remote URLs require `BENCH_ALLOW_REMOTE_TARGETS=1` and `billing: "local"`. A target may declare `contextControl` as `per-request-configurable`, `fixed-runtime`, or `unknown`. Only the first mode receives a context sweep; fixed or unknown modes never report a fabricated VRAM-fit limit.
+
+The Lab performs one warm-up generation that is excluded from official numbers, then 1–20 measured repetitions. It stores median, minimum, maximum, p95 and coefficient of variation when sufficient data exists. Tokens/second is shown only when the provider supplies exact token counts or native timing; otherwise the fallback is explicitly labelled characters/second. Active runs are globally single-flight and may load a model on the selected inference runtime, so use the target state and current-workload checks before starting a production-host smoke test.
 
 ### Write actions (`ALLOW_SELF_UPDATE`, `ENABLE_CONTROLS`)
 

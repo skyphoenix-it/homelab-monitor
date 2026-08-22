@@ -1,6 +1,6 @@
 services:
   homelab-monitor:
-    image: homelab-monitor-personal:local
+    image: ${HOMELAB_MONITOR_IMAGE:-homelab-monitor-personal:local}
     environment:
       ALLOW_SELF_UPDATE: "0"
       CHECK_UPDATES: "false"

@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "targets": [
+    {
+      "id": "llama-swap-local",
+      "displayName": "llama-swap Vulkan",
+      "type": "llama-swap",
+      "baseUrl": "http://127.0.0.1:8091",
+      "enabled": true,
+      "billing": "local",
+      "contextControl": "fixed-runtime",
+      "backend": "vulkan",
+      "supportsSeed": true
+    },
+    {
+      "id": "ollama-local",
+      "displayName": "Ollama",
+      "type": "ollama",
+      "baseUrl": "http://127.0.0.1:11434",
+      "enabled": false,
+      "billing": "local",
+      "contextControl": "per-request-configurable"
+    },
+    {
+      "id": "openai-local",
+      "displayName": "OpenAI-compatible local runtime",
+      "type": "openai-compatible",
+      "baseUrl": "http://127.0.0.1:8080",
+      "enabled": false,
+      "billing": "local",
+      "contextControl": "unknown",
+      "backend": "vulkan"
+    }
+  ]
+}

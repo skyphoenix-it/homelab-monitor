@@ -155,6 +155,28 @@ RUN_ONE = {
     "currency": "BGN", "tariff_mode": "dual",
 }
 
+BENCH_RUNS = {
+    "range": "30d", "currency": "EUR", "job": {"active": False},
+    "runs": [{
+        "id": "b1", "target_id": "swap", "adapter_type": "llama-swap",
+        "model": "qwen3.8-27b", "model_identity": "swap:qwen3.8-27b",
+        "status": "done", "context_mode": "fixed-runtime",
+        "timing_source": "llama.cpp-native", "repetition_count": 3,
+        "summary": {"best_gen_tps": 41.2, "max_fit_ctx": None,
+                    "repetitions": {"successful": 3, "failed": 0}},
+        "hardware_snapshot": {"gpu_vendor": "amd", "gpus": [{"backend": "amdgpu"}]},
+        "energy_kwh": None, "cost": None,
+    }],
+}
+
+BENCH_ONE = dict(BENCH_RUNS["runs"][0], **{
+    "points": [{"ctx": None, "gen_tps": 41.2, "vram_mb": None,
+                "timing_source": "llama.cpp-native", "context_mode": "fixed-runtime"}],
+    "repetitions": [{"phase": "warmup", "repetition": 0, "ok": True},
+                    {"phase": "measured", "repetition": 1, "ok": True}],
+    "provenance": {"harness_version": "2"},
+})
+
 DISK_DONE = {
     "path": "/", "state": "done", "total": 355218889101, "free": 82583969792,
     "entries": [{"name": "var", "path": "/var", "bytes": 172911017873,
@@ -191,6 +213,7 @@ ROUTES = {
     "/api/costs/entity": COSTS_ENTITY,
     "/api/runs": RUNS,
     "/api/models": MODELS,
+    "/api/bench": BENCH_RUNS,
     "/healthz": HEALTHZ,
 }
 
@@ -228,6 +251,15 @@ class _Handler(BaseHTTPRequestHandler):
                 self.send_response(404)
                 self.end_headers()
                 self.wfile.write(b'{"error":"unknown run"}')
+            return
+        if path.startswith("/api/bench/"):
+            rid = path.rsplit("/", 1)[-1]
+            if rid == "b1":
+                self._json(BENCH_ONE)
+            else:
+                self.send_response(404)
+                self.end_headers()
+                self.wfile.write(b'{"error":"unknown benchmark"}')
             return
         if path in ROUTES:
             body = json.dumps(ROUTES[path]).encode()
@@ -388,6 +420,16 @@ def run():
             check(False, "unknown run id raises MonitorError")
         except hc.MonitorError as e:
             check("404" in str(e), "unknown run id raises MonitorError (404)")
+
+        print("get_benchmarks / get_benchmark")
+        r = hc.get_benchmarks("30d", "qwen3.8-27b", "swap")
+        check(r["count"] == 1, "benchmark count")
+        check(r["runs"][0]["model_identity"] == "swap:qwen3.8-27b", "target/model identity")
+        check(r["runs"][0]["context_mode"] == "fixed-runtime", "fixed context mode")
+        check(r["runs"][0]["energy_kwh"] is None, "unavailable energy remains null")
+        r = hc.get_benchmark("b1")
+        check(r["repetitions"][0]["phase"] == "warmup", "raw repetitions surfaced")
+        check(r["hardware_snapshot"]["gpu_vendor"] == "amd", "hardware snapshot surfaced")
 
         print("resources")
         check("gpu_util" in hc.get_metrics(), "metrics text")

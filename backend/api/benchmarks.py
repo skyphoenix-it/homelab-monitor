@@ -1,70 +1,52 @@
-"""backend/api/benchmarks.py — LLM Benchmark Lab routes + single-flight worker.
-
-Unlike the rest of the monitor, benchmarking is an ACTIVE, opt-in operation: it
-drives the ollama HTTP API to load models and run generations. Because the GPU
-is a single shared resource, only one benchmark job runs at a time (single-flight,
-like the disk-scan job). A job may queue several models; each becomes one
-bench_runs row, measured in sequence with live progress.
-
-Endpoints:
-  GET  /api/bench/targets   models available to benchmark + GPU inventory + status
-  GET  /api/bench           stored runs (+ live job status)
-  GET  /api/bench/<id>      one run with all measured points
-  POST /api/bench           start a job {models:[...], ctx_list?, gen_tokens?, num_gpu?}
-  POST /api/bench/cancel     cooperatively cancel the running job
-  DELETE /api/bench/<id>    delete a stored run + its points
-"""
+"""Target-aware LLM Benchmark Lab routes and cooperative single-flight worker."""
+from dataclasses import replace
 import json
+import os
+import socket
 import threading
 import time
-import urllib.request
 import uuid
 
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, jsonify, request
 
 from backend import bench
+from backend.bench_targets import (
+    LlamaSwapAdapter,
+    OllamaAdapter,
+    TargetConfigError,
+    TargetError,
+    adapter_for,
+    load_target_specs,
+)
 from backend.db.repos import bench as bench_repo
 
-bp = Blueprint('benchmarks', __name__)
 
-# Single-flight job state (mutated only under _JOB_LOCK).
+bp = Blueprint("benchmarks", __name__)
+HARNESS_VERSION = "2"
+MAX_REQUEST_BYTES = 64 * 1024
+MAX_MODEL_ID = 512
+
 _JOB_LOCK = threading.Lock()
-_JOB = {"active": False, "cancel": False, "run_ids": [], "models": [],
-        "current_model": None, "current_ctx": None, "done_models": 0,
-        "total_models": 0, "started_at": None, "endpoint": None, "host": None,
-        "error": None}
+_JOB = {
+    "active": False, "cancel": False, "run_ids": [], "models": [],
+    "target_id": None, "current_model": None, "current_ctx": None,
+    "current_repetition": None, "done_models": 0, "total_models": 0,
+    "completed_measurements": 0, "total_measurements": 0,
+    "started_at": None, "endpoint": None, "host": None, "error": None,
+}
+_RECONCILE_LOCK = threading.Lock()
+_RECONCILED = False
+_TARGET_CACHE_LOCK = threading.Lock()
+_TARGET_CACHE = {"at": 0.0, "items": None, "key": None}
 
-_GEN_TIMEOUT = 300     # base: a cold 30B load + generation can take a while
-_GEN_TIMEOUT_MAX = 600  # cap so a single stuck generate can't freeze the slot for long
-_PS_TIMEOUT = 6
-
-
-def _gen_timeout(num_ctx):
-    """Scale the per-generate timeout with context size: a big KV cache — especially
-    one that spills to RAM — loads slowly, so the 128k/256k rungs shouldn't
-    spuriously time out. ~+30s per 8k of context, capped."""
-    try:
-        extra = (int(num_ctx) // 8192) * 30
-    except (TypeError, ValueError):
-        extra = 0
-    return min(_GEN_TIMEOUT_MAX, _GEN_TIMEOUT + extra)
-
-# ── ephemeral GPU-pinned ollama (device selection) ────────────────────────────
-# To benchmark specific card(s) — ollama has no per-request device choice — we
-# spin up a throwaway ollama container pinned to the chosen GPU(s), reusing the
-# existing models volume, on a scratch port; run the sweep against it; tear it
-# down. The main ollama is never touched.
-import os as _os
-_BENCH_OLLAMA_IMAGE = _os.environ.get("BENCH_OLLAMA_IMAGE", "ollama/ollama:latest")
-_BENCH_OLLAMA_VOLUME = _os.environ.get("BENCH_OLLAMA_VOLUME", "vol_ollama")
+_BENCH_OLLAMA_IMAGE = os.environ.get("BENCH_OLLAMA_IMAGE", "ollama/ollama:latest")
+_BENCH_OLLAMA_VOLUME = os.environ.get("BENCH_OLLAMA_VOLUME", "vol_ollama")
 _BENCH_CONTAINER = "hlm-bench-ollama"
 
 
 def _bench_enabled():
-    import app as _app
-    if str(__import__("os").environ.get("BENCH_ENABLED", "true")).strip().lower() in ("0", "false", "no", "off"):
-        return False
-    return _app.COPILOT_ENABLED
+    return str(os.environ.get("BENCH_ENABLED", "true")).strip().lower() not in (
+        "0", "false", "no", "off")
 
 
 def _default_endpoint():
@@ -72,98 +54,198 @@ def _default_endpoint():
     return _app.COPILOT_OLLAMA_URL
 
 
-def _post_json(base_url, path, payload, timeout):
-    """POST JSON to an arbitrary ollama base URL (URL, not ip/port). stdlib only."""
-    data = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(base_url.rstrip("/") + path, data=data,
-                                 headers={"Content-Type": "application/json"}, method="POST")
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        if r.status >= 400:
-            return None
-        return json.loads(r.read().decode("utf-8", "replace"))
-
-
-def _get_json(base_url, path, timeout):
-    req = urllib.request.Request(base_url.rstrip("/") + path, method="GET")
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            if r.status >= 400:
-                return {}
-            return json.loads(r.read().decode("utf-8", "replace"))
-    except Exception as e:
-        print(f"bench: GET {path} failed: {e}", flush=True)
-        return {}
-
-
-def _smi_snapshot():
-    """Raw nvidia-smi CSV for per-card VRAM attribution. '' when no GPU."""
+def _target_specs():
     import app as _app
+    return load_target_specs(
+        legacy_url=_app.COPILOT_OLLAMA_URL,
+        legacy_enabled=_app.COPILOT_ENABLED,
+    )
+
+
+def _target_descriptions(force=False):
+    specs = _target_specs()
+    manifest = os.environ.get("BENCH_TARGETS_FILE", "/data/benchmark-targets.json")
     try:
-        return _app.smi(["--query-gpu=index,name,memory.used,memory.total,power.draw",
-                         "--format=csv,noheader,nounits"]) or ""
-    except Exception as e:
-        print(f"bench: nvidia-smi snapshot failed: {e}", flush=True)
-        return ""
+        stamp = os.stat(manifest).st_mtime_ns
+    except OSError:
+        stamp = None
+    key = (stamp, tuple((s.id, s.enabled, s.base_url, s.type) for s in specs))
+    now = time.monotonic()
+    with _TARGET_CACHE_LOCK:
+        if (not force and _TARGET_CACHE["items"] is not None and
+                _TARGET_CACHE["key"] == key and now - _TARGET_CACHE["at"] < 10):
+            return specs, _targets_with_job_state(_TARGET_CACHE["items"])
+    items = [adapter_for(spec).probe() for spec in specs]
+    with _TARGET_CACHE_LOCK:
+        _TARGET_CACHE.update(at=now, key=key,
+                             items=json.loads(json.dumps(items)))
+    return specs, _targets_with_job_state(items)
 
 
-def _gpu_inventory():
-    return bench.parse_smi_gpus(_smi_snapshot())
+def _targets_with_job_state(items):
+    items = json.loads(json.dumps(items))
+    job = _job_snapshot()
+    for item in items:
+        if job.get("active") and job.get("target_id") == item["id"]:
+            item["state"] = "RUNNING"
+            item["reason"] = "A benchmark is currently running on this target."
+    return items
 
 
-def _unload(base_url, model):
-    """Ask ollama to release a model now (keep_alive=0). Best-effort."""
-    try:
-        _post_json(base_url, "/api/generate",
-                   {"model": model, "prompt": "", "keep_alive": 0, "stream": False}, timeout=30)
-    except Exception as e:
-        print(f"bench: unload of {model} failed (harmless): {e}", flush=True)
+def _reconcile_interrupted_once():
+    global _RECONCILED
+    if _RECONCILED:
+        return
+    import app as _app
+    with _RECONCILE_LOCK:
+        if _RECONCILED:
+            return
+        with _app.LOCK:
+            bench_repo.reconcile_interrupted(int(time.time()), conn=_app.DB)
+        _RECONCILED = True
 
 
 def _job_snapshot():
     with _JOB_LOCK:
-        j = dict(_JOB)
-    j.pop("cancel", None)
-    return j
+        out = dict(_JOB)
+    out.pop("cancel", None)
+    return out
 
 
-def _native_ctx(model, endpoint):
-    """Native context length for a model, read from the SAME endpoint the job will
-    benchmark (POST /api/show). Best-effort — returns None on any failure, which
-    just means the default context ladder is used without the model's own ceiling."""
+def _smi_snapshot():
+    import app as _app
+    if (_app.LATEST or {}).get("gpu_vendor") not in ("nvidia", "hybrid"):
+        return ""
     try:
-        d = _post_json(endpoint, "/api/show", {"model": model}, timeout=8) or {}
-        for k, v in (d.get("model_info") or {}).items():
-            if k.endswith(".context_length"):
-                return int(v) if str(v).isdigit() else (v if isinstance(v, int) else None)
-    except Exception as e:
-        print(f"bench: native ctx lookup for {model} failed: {e}", flush=True)
-    return None
+        return _app.smi(["--query-gpu=index,name,memory.used,memory.total,power.draw",
+                         "--format=csv,noheader,nounits"]) or ""
+    except Exception as exc:
+        print(f"bench: nvidia snapshot unavailable: {exc}", flush=True)
+        return ""
 
 
-# ── ephemeral GPU-pinned ollama lifecycle ─────────────────────────────────────
+def _gpu_inventory():
+    """Reuse the live vendor-aware collector; absent fields stay None."""
+    import app as _app
+    vendor = (_app.LATEST or {}).get("gpu_vendor")
+    out = []
+    for position, gpu in enumerate((_app.LATEST or {}).get("gpus") or []):
+        out.append({
+            "idx": gpu.get("idx", position),
+            "device_id": gpu.get("bdf") or gpu.get("uuid") or str(gpu.get("idx", position)),
+            "name": gpu.get("name"),
+            "vendor": gpu.get("vendor") or vendor,
+            "backend": gpu.get("driver") or ("amdgpu" if vendor == "amd" else None),
+            "mem_used": gpu.get("mem_used") if "mem_used" in gpu else None,
+            "mem_total": gpu.get("mem_total") if "mem_total" in gpu else None,
+            "power_w": gpu.get("power") if "power" in gpu else None,
+            "temp_c": gpu.get("temp") if "temp" in gpu else None,
+            "unified_memory": bool(gpu.get("unified")) if "unified" in gpu else None,
+        })
+    return out
+
+
+def _hardware_snapshot(target_spec=None):
+    import app as _app
+    host = _app._local_now_snapshot()
+    hw = dict(host.get("hw") or {})
+    if not hw:
+        try:
+            hw = _app._local_hw()
+        except Exception:
+            hw = {}
+    ram_total = host.get("ram_total") or hw.get("ram_total")
+    ram_used = host.get("ram_used")
+    gpus = _gpu_inventory()
+    backend = target_spec.backend if target_spec else None
+    if backend:
+        for gpu in gpus:
+            gpu["inference_backend"] = backend
+    attribution = []
+    for proc in (_app.LATEST or {}).get("procs") or []:
+        if (proc.get("vram") or proc.get("gtt") or proc.get("gpu")):
+            attribution.append({k: proc.get(k) for k in
+                                ("pid", "name", "container", "vram", "gtt", "gpu")})
+    return {
+        "hostname": socket.gethostname(),
+        "cpu_model": hw.get("cpu_model"),
+        "cpu_cores": hw.get("cores") or host.get("cores"),
+        "system_ram_total_mb": ram_total,
+        "system_ram_available_mb": (max(0, ram_total - ram_used)
+                                    if isinstance(ram_total, (int, float)) and
+                                    isinstance(ram_used, (int, float)) else None),
+        "gpu_vendor": (_app.LATEST or {}).get("gpu_vendor"),
+        "gpus": gpus,
+        "process_attribution": attribution,
+        "app_version": getattr(_app, "VERSION", None),
+        "app_git_revision": os.environ.get("HLM_GIT_REVISION") or None,
+    }
+
+
+def _runtime_snapshot(adapter):
+    snap = adapter.runtime_snapshot()
+    for key in ("runtimeVersion", "containerImage", "containerDigest"):
+        if adapter.spec.options.get(key) is not None:
+            snap[{"runtimeVersion": "version", "containerImage": "container_image",
+                  "containerDigest": "container_digest"}[key]] = adapter.spec.options[key]
+    return snap
+
+
+def _json(value):
+    return json.dumps(value, separators=(",", ":"), sort_keys=True)
+
+
+def _cost_result(started, ended, hardware):
+    """Return measured cost only when the existing collector had power telemetry."""
+    import app as _app
+    power_available = any(g.get("power_w") is not None for g in hardware.get("gpus") or [])
+    power_available = power_available or (_app.LATEST or {}).get("cpu_power") is not None
+    tariff = None
+    try:
+        ctx = _app._cost_ctx()
+        tariff = {k: ctx.get(k) for k in
+                  ("mode", "currency", "day", "night", "night_start", "night_end")}
+    except Exception as exc:
+        return None, None, None, None, {"source": "unavailable", "reason": str(exc)[:200]}
+    if not power_available:
+        return None, None, None, None, {
+            "source": "unavailable", "reason": "hardware power telemetry is unavailable",
+            "tariff": tariff, "window": "full-job-including-warmup"}
+    try:
+        with _app.LOCK:
+            energy, cost, avg_w, _peak_util = _app._run_cost_window(
+                _app.DB.cursor(), started, ended, ctx)
+    except Exception as exc:
+        return None, None, None, None, {
+            "source": "unavailable", "reason": str(exc)[:200], "tariff": tariff}
+    if not avg_w or not energy:
+        return None, None, None, None, {
+            "source": "unavailable", "reason": "no power samples covered the benchmark window",
+            "tariff": tariff, "window": "full-job-including-warmup"}
+    return energy, cost, avg_w, None, {
+        "source": "homelab-cost-engine", "tariff": tariff,
+        "window": "full-job-including-warmup", "started_at": started, "ended_at": ended}
+
+
+# ── optional NVIDIA-only scratch Ollama ──────────────────────────────────────
 def _free_port():
-    """An OS-assigned free TCP port. Using a fresh port per job avoids the
-    bind-time race where a just-removed container's host port is still in use."""
-    import socket
-    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    sk = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     try:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+        sk.bind(("127.0.0.1", 0))
+        return sk.getsockname()[1]
     finally:
-        s.close()
+        sk.close()
 
 
 def _docker_rm_bench_container():
-    """Remove any leftover scratch container, then wait until it's actually gone
-    (a removed name lingers briefly, and reusing it would 409 on create)."""
     import app as _app
     try:
         _app._docker_req("DELETE", f"/containers/{_BENCH_CONTAINER}?force=1", timeout=20)
-    except Exception as e:
-        print(f"bench: cleanup of stale scratch container failed: {e}", flush=True)
+    except Exception as exc:
+        print(f"bench: scratch cleanup failed: {exc}", flush=True)
     for _ in range(20):
         try:
-            code, _raw = _app._docker_req("GET", f"/containers/{_BENCH_CONTAINER}/json", timeout=5)
+            code, _ = _app._docker_req("GET", f"/containers/{_BENCH_CONTAINER}/json", timeout=5)
             if code == 404:
                 return
         except Exception:
@@ -171,317 +253,444 @@ def _docker_rm_bench_container():
         time.sleep(0.5)
 
 
-def _ephemeral_ollama_up(devices, port=None):
-    """Create + start an ollama container pinned to `devices` (GPU index strings),
-    sharing the models volume, on host networking at a free port. Returns
-    (id, base_url). Raises on failure. Caller MUST tear it down."""
+def _ephemeral_ollama_up(devices, target_spec):
     import app as _app
-    port = port or _free_port()
-    _docker_rm_bench_container()  # clear any stale one first, and wait until gone
+    port = _free_port()
+    _docker_rm_bench_container()
     body = {
         "Image": _BENCH_OLLAMA_IMAGE,
-        # Loopback only: the monitor reaches it via 127.0.0.1:<port> (host net),
-        # so there's no reason to expose an unauthenticated ollama on all host
-        # interfaces for the run's duration.
         "Env": [f"OLLAMA_HOST=127.0.0.1:{port}", "OLLAMA_MAX_LOADED_MODELS=1",
                 "NVIDIA_DRIVER_CAPABILITIES=compute,utility"],
         "HostConfig": {
-            "NetworkMode": "host",   # monitor is host-net too, so reach 127.0.0.1:port
-            "Binds": [f"{_BENCH_OLLAMA_VOLUME}:/root/.ollama"],  # same models, read-shared
-            "AutoRemove": False,     # we remove explicitly so errors stay inspectable
-            "DeviceRequests": [{"Driver": "nvidia",
-                                "DeviceIDs": [str(d) for d in devices],
+            "NetworkMode": "host", "Binds": [f"{_BENCH_OLLAMA_VOLUME}:/root/.ollama"],
+            "AutoRemove": False,
+            "DeviceRequests": [{"Driver": "nvidia", "DeviceIDs": [str(d) for d in devices],
                                 "Capabilities": [["gpu"]]}],
         },
     }
-    code, raw = _app._docker_req("POST", f"/containers/create?name={_BENCH_CONTAINER}", body=body, timeout=30)
+    code, raw = _app._docker_req("POST", f"/containers/create?name={_BENCH_CONTAINER}",
+                                 body=body, timeout=30)
     if code not in (200, 201):
-        raise RuntimeError(f"create failed HTTP {code}: {raw[:200].decode('utf-8', 'replace')}")
+        raise RuntimeError(f"scratch create failed HTTP {code}: {raw[:200].decode('utf-8', 'replace')}")
     cid = (json.loads(raw) or {}).get("Id")
     code, raw = _app._docker_req("POST", f"/containers/{cid}/start", timeout=30)
     if code not in (204, 304):
         _ephemeral_ollama_down(cid)
-        raise RuntimeError(f"start failed HTTP {code}: {raw[:200].decode('utf-8', 'replace')}")
-    base_url = f"http://127.0.0.1:{port}"
-    # Wait until the scratch ollama answers (it mounts existing models, so no pull).
-    for _ in range(80):     # ~60s: cold container init on an old card can be slow
-        if _get_json(base_url, "/api/version", 3):
-            return cid, base_url
-        time.sleep(0.75)
+        raise RuntimeError(f"scratch start failed HTTP {code}: {raw[:200].decode('utf-8', 'replace')}")
+    endpoint = f"http://127.0.0.1:{port}"
+    for _ in range(80):
+        try:
+            probe = OllamaAdapter(replace(target_spec, base_url=endpoint))
+            probe._json("/api/version", timeout=3)
+            return cid, endpoint
+        except TargetError:
+            time.sleep(0.75)
     _ephemeral_ollama_down(cid)
-    raise RuntimeError("scratch ollama did not become ready in time")
+    raise RuntimeError("scratch Ollama did not become ready")
 
 
 def _ephemeral_ollama_down(cid):
-    """Force-remove the scratch container. Never removes the (named) models volume."""
     import app as _app
     try:
         _app._docker_req("DELETE", f"/containers/{cid}?force=1", timeout=30)
-    except Exception as e:
-        print(f"bench: scratch container teardown failed: {e}", flush=True)
+    except Exception as exc:
+        print(f"bench: scratch teardown failed: {exc}", flush=True)
 
 
-def _device_label(devices, gpus):
-    """Human label for the chosen setup, e.g. 'RTX 3090' or 'P2000 + RTX 3090'."""
-    if not devices:
-        return "default (main ollama)"
-    by_idx = {g["idx"]: (g.get("name") or f"GPU {g['idx']}") for g in (gpus or [])}
-    names = [by_idx.get(int(d), f"GPU {d}") for d in devices]
-    return " + ".join(names)
+def _should_cancel():
+    with _JOB_LOCK:
+        return bool(_JOB["cancel"])
 
 
-# ── worker ────────────────────────────────────────────────────────────────────
-def _run_job(run_specs, cfg, host, endpoint, devices=None):
+def _persist_point(run_id, point):
+    import app as _app
+    with _app.LOCK:
+        bench_repo.insert_point(
+            run_id, point.get("ctx"), point.get("num_gpu"), point.get("gen_tps"),
+            point.get("prompt_tps"), point.get("load_ms"), point.get("ttft_ms"),
+            point.get("total_ms"), point.get("eval_count"), point.get("prompt_eval_count"),
+            point.get("vram_mb"), point.get("ram_offload_mb"), point.get("total_size_mb"),
+            point.get("gpu_fraction"), point.get("fit"), _json(point.get("gpus") or []),
+            point.get("ok"), point.get("err"), char_per_s=point.get("char_per_s"),
+            timing_source=point.get("timing_source"), stats_json=_json(point.get("stats") or {}),
+            context_mode=point.get("context_mode"), conn=_app.DB)
+    with _JOB_LOCK:
+        _JOB["current_ctx"] = point.get("ctx")
+
+
+def _persist_repetition(run_id, row, point_map):
+    import app as _app
+    ctx_key = row.get("ctx")
+    if ctx_key not in point_map:
+        point_map[ctx_key] = len(point_map)
+    raw = row.get("raw_timing")
+    data = dict(row)
+    data["raw_timing"] = _json(raw) if isinstance(raw, (dict, list)) else raw
+    with _app.LOCK:
+        bench_repo.insert_repetition(
+            run_id, point_map[ctx_key], row.get("repetition") or 0,
+            row.get("phase") or "measured", data, conn=_app.DB)
+    if row.get("phase") == "measured":
+        with _JOB_LOCK:
+            _JOB["current_repetition"] = row.get("repetition")
+            _JOB["completed_measurements"] += 1
+
+
+def _execute(adapter, model, cfg, run_id):
+    point_map = {}
+    on_rep = lambda row: _persist_repetition(run_id, row, point_map)
+    on_point = lambda point: _persist_point(run_id, point)
+    if isinstance(adapter, OllamaAdapter):
+        return bench.run_model_benchmark(
+            model, cfg, adapter.generate_ollama, adapter.get_residency_payload,
+            _smi_snapshot, on_point=on_point, on_repetition=on_rep,
+            should_cancel=_should_cancel,
+            meta={"ctx": adapter.get_runtime_context(model)})
+    return bench.run_fixed_benchmark(
+        model, cfg, adapter.generate, on_point=on_point, on_repetition=on_rep,
+        should_cancel=_should_cancel, context_mode=adapter.spec.context_mode,
+        runtime_context=adapter.get_runtime_context(model))
+
+
+def _run_job(run_specs, cfg, target_spec, devices=None):
     import app as _app
     cid = None
+    adapter = adapter_for(target_spec)
     if devices:
         try:
-            cid, endpoint = _ephemeral_ollama_up(devices)
-        except Exception as e:
-            print(f"bench: could not start GPU-pinned ollama: {e}", flush=True)
+            cid, endpoint = _ephemeral_ollama_up(devices, target_spec)
+            adapter = OllamaAdapter(replace(target_spec, base_url=endpoint))
+        except Exception as exc:
             for spec in run_specs:
                 with _app.LOCK:
-                    bench_repo.finish_run(spec["id"], "error", None, int(time.time()),
-                                          None, None, None,
-                                          f"could not start GPU-pinned ollama: {e}"[:300], conn=_app.DB)
-                with _JOB_LOCK:
-                    _JOB["done_models"] += 1
+                    bench_repo.finish_run(
+                        spec["id"], "error", None, int(time.time()), None, None, None,
+                        f"could not start GPU-pinned Ollama: {exc}"[:300], conn=_app.DB)
             with _JOB_LOCK:
-                _JOB["active"] = False
-                _JOB["current_model"] = None
-                _JOB["current_ctx"] = None
+                _JOB.update(active=False, error=str(exc)[:300])
             return
     try:
-        _run_job_inner(run_specs, cfg, host, endpoint)
+        for spec in run_specs:
+            _run_one(spec, cfg, adapter)
     finally:
         if cid:
             _ephemeral_ollama_down(cid)
         with _JOB_LOCK:
-            _JOB["active"] = False
-            _JOB["current_model"] = None
-            _JOB["current_ctx"] = None
+            _JOB.update(active=False, current_model=None, current_ctx=None,
+                        current_repetition=None)
 
 
-def _run_job_inner(run_specs, cfg, host, endpoint):
+def _run_one(spec, cfg, adapter):
     import app as _app
-    ctx_cost = None
-    try:
-        ctx_cost = _app._cost_ctx()
-    except Exception:
-        ctx_cost = None
-
-    def gen_fn(model, prompt, num_ctx, num_predict, num_gpu, keep_alive):
-        opts = {"num_ctx": int(num_ctx), "num_predict": int(num_predict)}
-        if num_gpu is not None:
-            opts["num_gpu"] = int(num_gpu)
-        payload = {"model": model, "prompt": prompt, "stream": False,
-                   "keep_alive": keep_alive, "options": opts}
-        return _post_json(endpoint, "/api/generate", payload, _gen_timeout(num_ctx))
-
-    def ps_fn():
-        return _get_json(endpoint, "/api/ps", _PS_TIMEOUT)
-
-    def should_cancel():
-        with _JOB_LOCK:
-            return _JOB["cancel"]
-
-    for spec in run_specs:
-        rid = spec["id"]
-        model = spec["model"]
-        if should_cancel():
-            with _app.LOCK:
-                bench_repo.set_status(rid, "canceled", conn=_app.DB)
-            with _JOB_LOCK:
-                _JOB["done_models"] += 1   # keep progress honest through a cancel
-            continue
-        with _JOB_LOCK:
-            _JOB["current_model"] = model
-            _JOB["current_ctx"] = None
-        started = int(time.time())
+    run_id, model = spec["id"], spec["model"]
+    if _should_cancel():
         with _app.LOCK:
-            bench_repo.update_run("status=?, started_at=?", ["running", started, rid], conn=_app.DB)
-
-        def on_point(pt, _rid=rid):
-            with _JOB_LOCK:
-                _JOB["current_ctx"] = pt.get("ctx")
-            gpus_json = json.dumps(pt.get("gpus") or [], separators=(",", ":"))
-            with _app.LOCK:
-                bench_repo.insert_point(
-                    _rid, pt.get("ctx"), pt.get("num_gpu"), pt.get("gen_tps"),
-                    pt.get("prompt_tps"), pt.get("load_ms"), pt.get("ttft_ms"),
-                    pt.get("total_ms"), pt.get("eval_count"), pt.get("prompt_eval_count"),
-                    pt.get("vram_mb"), pt.get("ram_offload_mb"), pt.get("total_size_mb"),
-                    pt.get("gpu_fraction"), pt.get("fit"), gpus_json,
-                    pt.get("ok"), pt.get("err"), conn=_app.DB)
-
-        try:
-            meta = {"ctx": _native_ctx(model, endpoint)}
-            points, summary = bench.run_model_benchmark(
-                model, cfg, gen_fn, ps_fn, _smi_snapshot,
-                on_point=on_point, should_cancel=should_cancel, meta=meta)
-            ended = int(time.time())
-            # Enrich summary with a GPU-placement note (multi-card boxes).
-            inv = _gpu_inventory()
+            bench_repo.set_status(run_id, "canceled", ended_at=int(time.time()), conn=_app.DB)
+        with _JOB_LOCK:
+            _JOB["done_models"] += 1
+        return
+    with _JOB_LOCK:
+        _JOB.update(current_model=model, current_ctx=None, current_repetition=None)
+    started = int(time.time())
+    with _app.LOCK:
+        bench_repo.update_run("status=?,started_at=?", ["running", started, run_id], conn=_app.DB)
+    try:
+        points, summary = _execute(adapter, model, cfg, run_id)
+        ended = int(time.time())
+        runtime = _runtime_snapshot(adapter)
+        hardware = spec["hardware"]
+        summary.update({
+            "target_id": adapter.spec.id,
+            "adapter_type": adapter.adapter_type,
+            "runtime": runtime,
+            "hardware_backend": adapter.spec.backend or hardware.get("gpu_vendor"),
+        })
+        if isinstance(adapter, OllamaAdapter):
             landed = points[-1].get("gpus") if points else None
-            summary["gpu_advice"] = bench.gpu_advice(landed, inv)
-            e_kwh = cost = avg_w = None
-            if ctx_cost is not None:
-                try:
-                    with _app.LOCK:
-                        e_kwh, cost, avg_w, _peak = _app._run_cost_window(
-                            _app.DB.cursor(), started, ended, ctx_cost)
-                except Exception as e:
-                    print(f"bench: cost pricing failed for run {rid}: {e}", flush=True)
-            status = "canceled" if should_cancel() and not summary.get("ok_points") else "done"
-            with _app.LOCK:
-                bench_repo.finish_run(rid, status,
-                                      json.dumps(summary, separators=(",", ":")),
-                                      ended, e_kwh, cost, avg_w, None, conn=_app.DB)
-        except Exception as e:
-            with _app.LOCK:
-                bench_repo.finish_run(rid, "error", None, int(time.time()),
-                                      None, None, None, str(e)[:300], conn=_app.DB)
-        finally:
-            _unload(endpoint, model)
-            with _JOB_LOCK:
-                _JOB["done_models"] += 1
+            summary["gpu_advice"] = bench.gpu_advice(landed, bench.parse_smi_gpus(_smi_snapshot()))
+        energy, cost, avg_w, peak_w, cost_prov = _cost_result(started, ended, hardware)
+        provenance = {
+            "harness_version": HARNESS_VERSION,
+            "app_git_revision": os.environ.get("HLM_GIT_REVISION") or None,
+            "timing": summary.get("timing_source"),
+            "cost": cost_prov,
+            "measurement_window": {"started_at": started, "ended_at": ended},
+        }
+        canceled = _should_cancel()
+        status = "canceled" if canceled else ("done" if summary.get("ok_points") else "error")
+        error = None if status in ("done", "canceled") else "all measured repetitions failed"
+        with _app.LOCK:
+            bench_repo.finish_run(
+                run_id, status, _json(summary), ended, energy, cost, avg_w, error,
+                timing_source=summary.get("timing_source"), provenance=_json(provenance),
+                peak_w=peak_w, runtime_version=runtime.get("version"), conn=_app.DB)
+    except Exception as exc:
+        with _app.LOCK:
+            bench_repo.finish_run(run_id, "error", None, int(time.time()),
+                                  None, None, None, str(exc)[:300], conn=_app.DB)
+    finally:
+        if isinstance(adapter, OllamaAdapter):
+            adapter.unload(model)
+        with _JOB_LOCK:
+            _JOB["done_models"] += 1
 
 
-# ── routes ────────────────────────────────────────────────────────────────────
+# ── routes ───────────────────────────────────────────────────────────────────
 @bp.route("/api/bench/targets")
 def bench_targets():
     import app as _app
+    _reconcile_interrupted_once()
     if not _bench_enabled():
-        return jsonify({"enabled": False, "reachable": False, "models": [], "gpus": []})
-    models, reachable = _app._model_registry()
-    # Only benchmarkable providers (ollama) — the on-disk catalogue.
-    out = [{"name": m["name"], "family": m.get("family"), "param_size": m.get("param_size"),
-            "quant": m.get("quant"), "size_gb": m.get("size_gb"), "loaded": m.get("loaded")}
-           for m in models]
-    return jsonify({"enabled": True, "reachable": reachable, "endpoint": _default_endpoint(),
-                    "models": out, "gpus": _gpu_inventory(),
-                    "ctx_ladder": list(bench.DEFAULT_CTX_LADDER),
-                    "default_gen_tokens": bench.DEFAULT_GEN_TOKENS,
-                    # Device selection spins up a scratch container → needs controls on.
-                    "device_select": bool(_app.ENABLE_CONTROLS),
-                    "job": _job_snapshot()})
+        return jsonify({"enabled": False, "reachable": False, "targets": [],
+                        "models": [], "gpus": [], "job": _job_snapshot()})
+    try:
+        _specs, targets = _target_descriptions()
+    except TargetConfigError as exc:
+        return jsonify({"enabled": True, "reachable": False, "targets": [],
+                        "models": [], "gpus": _gpu_inventory(),
+                        "manifest_error": str(exc), "job": _job_snapshot()})
+    vendor = (_app.LATEST or {}).get("gpu_vendor")
+    gpus = _gpu_inventory()
+    flattened = []
+    for target in targets:
+        can_select = (target["type"] == "ollama" and vendor in ("nvidia", "hybrid") and
+                      bool(gpus) and bool(_app.ENABLE_CONTROLS))
+        target["capabilities"]["gpuDeviceSelection"] = can_select
+        target["hardwareCapabilities"] = {
+            "vendor": vendor, "backend": target.get("backend"),
+            "gpuDeviceSelection": can_select,
+            "residencyMetrics": target["capabilities"].get("residencyMetrics", False),
+        }
+        for model in target.get("models") or []:
+            flat = dict(model)
+            flat["target_id"] = target["id"]
+            flattened.append(flat)
+    return jsonify({
+        "enabled": True,
+        "reachable": any(t.get("ready") for t in targets),
+        "targets": targets,
+        "models": flattened,
+        "gpus": gpus,
+        "ctx_ladder": list(bench.DEFAULT_CTX_LADDER),
+        "default_gen_tokens": bench.DEFAULT_GEN_TOKENS,
+        "default_prompt_tokens": bench.DEFAULT_PROMPT_TOKENS,
+        "default_repetitions": 3,
+        "device_select": any(t["capabilities"].get("gpuDeviceSelection") for t in targets),
+        "job": _job_snapshot(),
+    })
 
 
 @bp.route("/api/bench")
 def bench_list():
     import app as _app
+    _reconcile_interrupted_once()
     rng = request.args.get("range", "30d")
     span = _app.RANGES.get(rng, 2592000)
     now = int(time.time())
     since = 0 if span is None else now - span
-    model = request.args.get("model")
+    with _app.LOCK:
+        rows = bench_repo.list_runs(
+            since, now, model=request.args.get("model") or None,
+            status=request.args.get("status") or None,
+            target_id=request.args.get("target_id") or None, conn=_app.DB)
     ctx = _cost_ctx_safe()
-    out = []
-    with _app.LOCK:
-        rows = bench_repo.list_runs(since, now, model=model or None, conn=_app.DB)
-    for r in rows:
-        out.append(_run_row_to_dict(r))
     return jsonify({"range": rng, "currency": (ctx or {}).get("currency", "$"),
-                    "runs": out, "job": _job_snapshot(), "enabled": _bench_enabled()})
+                    "runs": [_run_row_to_dict(row) for row in rows],
+                    "job": _job_snapshot(), "enabled": _bench_enabled()})
 
 
-@bp.route("/api/bench/<rid>")
-def bench_get(rid):
+@bp.route("/api/bench/<run_id>")
+def bench_get(run_id):
     import app as _app
+    _reconcile_interrupted_once()
     with _app.LOCK:
-        r = bench_repo.get_run(rid, conn=_app.DB)
-        if not r:
+        row = bench_repo.get_run(run_id, conn=_app.DB)
+        if not row:
             return jsonify({"error": "unknown benchmark"}), 404
-        pts = bench_repo.get_points(rid, conn=_app.DB)
-    d = _run_row_to_dict(r)
-    d["points"] = [_point_row_to_dict(p) for p in pts]
-    return jsonify(d)
+        points = bench_repo.get_points(run_id, conn=_app.DB)
+        repetitions = bench_repo.get_repetitions(run_id, conn=_app.DB)
+    out = _run_row_to_dict(row)
+    out["points"] = [_point_row_to_dict(point) for point in points]
+    out["repetitions"] = [_repetition_row_to_dict(rep) for rep in repetitions]
+    return jsonify(out)
 
 
 @bp.route("/api/bench", methods=["POST"])
 def bench_start():
     import app as _app
+    _reconcile_interrupted_once()
     if not _bench_enabled():
-        return jsonify({"ok": False, "error": "benchmarking is disabled (BENCH_ENABLED/COPILOT_ENABLED)"}), 400
-    # Cheap early-out: if a job is already running, reject now — before paying the
-    # nvidia-smi inventory below. This is advisory; the atomic check-and-set at the
-    # reservation point stays authoritative for single-flight.
+        return jsonify({"ok": False, "error": "benchmarking is disabled (BENCH_ENABLED=0)"}), 400
+    if request.content_length and request.content_length > MAX_REQUEST_BYTES:
+        return jsonify({"ok": False, "error": "benchmark request is too large"}), 413
     with _JOB_LOCK:
         if _JOB["active"]:
             return jsonify({"ok": False, "error": "a benchmark is already running",
-                            "job": {k: v for k, v in _JOB.items() if k != "cancel"}}), 409
-    # Validate the request BEFORE touching the single-flight slot, so a bad request
-    # never has to roll the slot back.
-    body = request.get_json(silent=True) or {}
-    models = body.get("models") or []
-    if isinstance(models, str):
-        models = [models]
-    models = [m for m in ({str(x).strip() for x in models}) if m][:bench.MAX_MODELS_PER_JOB]
-    if not models:
-        return jsonify({"ok": False, "error": "no models selected"}), 400
-    # Optional GPU device selection: benchmark specific card(s) via a throwaway
-    # pinned ollama container. Empty -> use the main ollama as configured.
-    gpus = _gpu_inventory()
-    valid_idx = {g["idx"] for g in gpus}
-    raw_devices = body.get("devices") or []
-    if isinstance(raw_devices, (str, int)):
-        raw_devices = [raw_devices]
-    devices = sorted({int(d) for d in raw_devices
-                      if str(d).lstrip("-").isdigit() and int(d) in valid_idx})
-    if devices and not _app.ENABLE_CONTROLS:
-        return jsonify({"ok": False, "error": "GPU selection needs controls enabled (ENABLE_CONTROLS=1)"}), 400
-    cfg = {
-        "ctx_list": body.get("ctx_list") or None,
-        "gen_tokens": _clamp_int(body.get("gen_tokens"), bench.DEFAULT_GEN_TOKENS, 16, 1024),
-        "prompt_tokens": _clamp_int(body.get("prompt_tokens"), bench.DEFAULT_PROMPT_TOKENS, 32, 4096),
-        "num_gpu": _opt_int(body.get("num_gpu")),
-        "devices": devices,
-        "device_label": _device_label(devices, gpus),
-    }
-    host = _app._clip(body.get("host") or "local", 64)
-    endpoint = _default_endpoint()
-    now = int(time.time())
-    # Reserve the single-flight slot atomically: check-and-set under ONE lock
-    # acquisition, so two concurrent POSTs can't both pass the "is one running?"
-    # gate. The GPU is a shared resource — this guarantee is the whole point.
-    with _JOB_LOCK:
-        if _JOB["active"]:
-            return jsonify({"ok": False, "error": "a benchmark is already running",
-                            "job": {k: v for k, v in _JOB.items() if k != "cancel"}}), 409
-        _JOB.update({"active": True, "cancel": False, "run_ids": [], "models": [],
-                     "current_model": None, "current_ctx": None, "done_models": 0,
-                     "total_models": len(models), "started_at": now,
-                     "endpoint": endpoint, "host": host, "error": None})
-    # We now own the slot; any failure below must release it or it wedges "active".
+                            "job": _job_snapshot_unlocked()}), 409
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return jsonify({"ok": False, "error": "request body must be a JSON object"}), 400
     try:
-        reg, _ = _app._model_registry()
-        reg_by = {m["name"]: m for m in reg}
-        # Reuse the single GPU snapshot taken during validation (an nvidia-smi
-        # subprocess) — identical for every model, and calling it again inside
-        # _app.LOCK would stall the sampler and every other route.
-        gpu_json = json.dumps(gpus, separators=(",", ":"))
-        cfg_json = json.dumps(cfg, separators=(",", ":"))
+        specs, targets = _target_descriptions(force=True)
+    except TargetConfigError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+    target_id = body.get("target_id")
+    legacy_compat = not target_id and len(specs) == 1 and specs[0].legacy
+    if legacy_compat:
+        target_id = specs[0].id
+    if not target_id:
+        return jsonify({"ok": False, "error": "target_id is required"}), 400
+    if not isinstance(target_id, str) or len(target_id) > 64:
+        return jsonify({"ok": False, "error": "target_id must be a valid target ID"}), 400
+    spec = next((item for item in specs if item.id == target_id), None)
+    description = next((item for item in targets if item["id"] == target_id), None)
+    if not spec:
+        return jsonify({"ok": False, "error": f"unknown benchmark target: {target_id}"}), 400
+    if not description or description.get("state") not in ("READY",):
+        return jsonify({"ok": False, "error": (description or {}).get("reason") or
+                        f"benchmark target {target_id} is unavailable"}), 400
+
+    raw_models = body.get("models")
+    if isinstance(raw_models, str):
+        raw_models = [raw_models]
+    if not isinstance(raw_models, list) or not raw_models:
+        return jsonify({"ok": False, "error": "no models selected"}), 400
+    available = {item["id"]: item for item in description.get("models") or []}
+    models = []
+    for value in raw_models:
+        if not isinstance(value, str) or not value or len(value) > MAX_MODEL_ID:
+            return jsonify({"ok": False, "error": "model IDs must be non-empty strings"}), 400
+        if value not in available:
+            return jsonify({"ok": False, "error":
+                            f"model {value!r} is not available on target {target_id}"}), 400
+        if value not in models:
+            models.append(value)
+    if len(models) > bench.MAX_MODELS_PER_JOB:
+        return jsonify({"ok": False, "error": f"at most {bench.MAX_MODELS_PER_JOB} models are allowed"}), 400
+    try:
+        repetitions = _bounded_int(body.get("repetitions"), 1 if legacy_compat else 3, 1, 20, "repetitions")
+        gen_tokens = _bounded_int(body.get("gen_tokens"), bench.DEFAULT_GEN_TOKENS, 1, 2048, "gen_tokens")
+        prompt_tokens = _bounded_int(body.get("prompt_tokens"), bench.DEFAULT_PROMPT_TOKENS, 8, 8192, "prompt_tokens")
+    except ValueError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+    capabilities = description.get("capabilities") or {}
+    has_ctx = "ctx_list" in body
+    raw_ctx = body.get("ctx_list")
+    if has_ctx and not capabilities.get("perRequestContextControl"):
+        return jsonify({"ok": False, "error":
+                        "context sweep is unavailable because this target does not support per-request context control"}), 400
+    ctx_list = None
+    if has_ctx:
+        if not isinstance(raw_ctx, list) or not raw_ctx:
+            return jsonify({"ok": False, "error": "ctx_list must be a non-empty array"}), 400
+        if len(raw_ctx) > bench.MAX_CTX_PER_MODEL:
+            return jsonify({"ok": False, "error":
+                            f"ctx_list allows at most {bench.MAX_CTX_PER_MODEL} values"}), 400
+        parsed_ctx = []
+        for value in raw_ctx:
+            if isinstance(value, bool):
+                return jsonify({"ok": False, "error": "context sizes must be integers"}), 400
+            try:
+                value = int(value)
+            except (TypeError, ValueError):
+                return jsonify({"ok": False, "error": "context sizes must be integers"}), 400
+            if value < bench.MIN_CTX or value > bench.MAX_CTX:
+                return jsonify({"ok": False, "error":
+                                f"context sizes must be between {bench.MIN_CTX} and {bench.MAX_CTX}"}), 400
+            parsed_ctx.append(value)
+        ctx_list = bench.plan_ctx_list(parsed_ctx, None)
+    raw_devices = body.get("devices") or []
+    if raw_devices and not capabilities.get("gpuDeviceSelection"):
+        return jsonify({"ok": False, "error":
+                        "GPU device selection is unavailable for this target and hardware backend"}), 400
+    devices = []
+    if raw_devices:
+        if not isinstance(raw_devices, list):
+            raw_devices = [raw_devices]
+        valid = {str(g["idx"]) for g in _gpu_inventory()}
+        if any(str(item) not in valid for item in raw_devices):
+            return jsonify({"ok": False, "error": "unknown GPU device"}), 400
+        devices = sorted({int(item) for item in raw_devices})
+    raw_num_gpu = body.get("num_gpu")
+    try:
+        num_gpu = (None if raw_num_gpu in (None, "", "auto") else
+                   _bounded_int(raw_num_gpu, 0, 0, 999, "num_gpu"))
+    except ValueError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+    if num_gpu is not None and spec.type != "ollama":
+        return jsonify({"ok": False, "error": "GPU layer control is supported only by Ollama targets"}), 400
+
+    cfg = {
+        "target_id": target_id,
+        "ctx_list": ctx_list,
+        "gen_tokens": gen_tokens,
+        "prompt_tokens": prompt_tokens,
+        "repetitions": repetitions,
+        "num_gpu": num_gpu,
+        "devices": devices,
+        "device_label": _device_label(devices, _gpu_inventory(), spec),
+        "context_mode": spec.context_mode,
+    }
+    hardware = _hardware_snapshot(spec)
+    target_snapshot = {
+        "target": spec.public(), "capabilities": capabilities,
+        "runtime": description.get("runtime"),
+    }
+    now = int(time.time())
+    with _JOB_LOCK:
+        if _JOB["active"]:
+            return jsonify({"ok": False, "error": "a benchmark is already running",
+                            "job": _job_snapshot_unlocked()}), 409
+        per_model = repetitions * (len(ctx_list or []) if spec.context_mode == "per-request-configurable" else 1)
+        if spec.context_mode == "per-request-configurable" and not ctx_list:
+            per_model = repetitions * len(bench.DEFAULT_CTX_LADDER)
+        _JOB.update({
+            "active": True, "cancel": False, "run_ids": [], "models": models,
+            "target_id": target_id, "current_model": None, "current_ctx": None,
+            "current_repetition": None, "done_models": 0, "total_models": len(models),
+            "completed_measurements": 0, "total_measurements": per_model * len(models),
+            "started_at": now, "endpoint": spec.base_url, "host": "local", "error": None,
+        })
+    try:
         run_specs = []
         with _app.LOCK:
             for model in models:
-                rid = uuid.uuid4().hex
-                m = reg_by.get(model, {})
+                model_info = available[model]
+                run_id = uuid.uuid4().hex
+                runtime = description.get("runtime") or {}
+                metadata = {
+                    "target_id": target_id,
+                    "adapter_type": spec.type,
+                    "model_display_name": model_info.get("displayName") or model,
+                    "context_mode": spec.context_mode,
+                    "timing_source": None,
+                    "target_snapshot": _json(target_snapshot),
+                    "hardware_snapshot": _json(hardware),
+                    "provenance": _json({"harness_version": HARNESS_VERSION,
+                                         "app_git_revision": os.environ.get("HLM_GIT_REVISION") or None}),
+                    "runtime_version": runtime.get("version"),
+                    "harness_version": HARNESS_VERSION,
+                    "benchmark_mode": ("context-sweep" if spec.context_mode == "per-request-configurable"
+                                       else "fixed-runtime"),
+                    "repetitions": repetitions,
+                }
                 bench_repo.insert_run(
-                    rid, host, endpoint, model, m.get("family"), m.get("param_size"),
-                    m.get("quant"), m.get("size_bytes"), "queued",
-                    cfg_json, gpu_json, now, None, conn=_app.DB)
-                run_specs.append({"id": rid, "model": model})
+                    run_id, "local", spec.base_url, model,
+                    model_info.get("family"), model_info.get("param_size"),
+                    model_info.get("quant"), model_info.get("size_bytes"),
+                    "queued", _json(cfg), _json(hardware.get("gpus") or []), now, None,
+                    metadata=metadata, conn=_app.DB)
+                run_specs.append({"id": run_id, "model": model, "hardware": hardware})
         with _JOB_LOCK:
-            _JOB["run_ids"] = [s["id"] for s in run_specs]
-            _JOB["models"] = [s["model"] for s in run_specs]
-            _JOB["total_models"] = len(run_specs)
-        threading.Thread(target=_run_job, args=(run_specs, cfg, host, endpoint, devices), daemon=True).start()
-    except Exception as e:
+            _JOB["run_ids"] = [item["id"] for item in run_specs]
+        threading.Thread(target=_run_job, args=(run_specs, cfg, spec, devices), daemon=True).start()
+    except Exception as exc:
         with _JOB_LOCK:
             _JOB["active"] = False
-        print(f"bench: failed to launch job: {e}", flush=True)
+        print(f"bench: failed to launch job: {exc}", flush=True)
         return jsonify({"ok": False, "error": "failed to launch benchmark"}), 500
-    return jsonify({"ok": True, "run_ids": [s["id"] for s in run_specs], "job": _job_snapshot()})
+    return jsonify({"ok": True, "run_ids": [item["id"] for item in run_specs],
+                    "job": _job_snapshot()})
 
 
 @bp.route("/api/bench/cancel", methods=["POST"])
@@ -493,77 +702,123 @@ def bench_cancel():
     return jsonify({"ok": True})
 
 
-@bp.route("/api/bench/<rid>", methods=["DELETE"])
-def bench_delete(rid):
+@bp.route("/api/bench/<run_id>", methods=["DELETE"])
+def bench_delete(run_id):
     import app as _app
     with _JOB_LOCK:
-        if _JOB["active"] and rid in _JOB["run_ids"]:
+        if _JOB["active"] and run_id in _JOB["run_ids"]:
             return jsonify({"ok": False, "error": "benchmark is running — cancel first"}), 409
     with _app.LOCK:
-        n = bench_repo.delete_run_with_points(rid, conn=_app.DB)
-    return (jsonify({"ok": True}) if n else (jsonify({"ok": False, "error": "unknown benchmark"}), 404))
+        removed = bench_repo.delete_run_with_points(run_id, conn=_app.DB)
+    return jsonify({"ok": bool(removed)}) if removed else (jsonify(
+        {"ok": False, "error": "unknown benchmark"}), 404)
 
 
-# ── helpers ───────────────────────────────────────────────────────────────────
-def _clamp_int(v, default, lo, hi):
-    try:
-        iv = int(v)
-    except (TypeError, ValueError):
+# ── response and validation helpers ──────────────────────────────────────────
+def _job_snapshot_unlocked():
+    out = dict(_JOB)
+    out.pop("cancel", None)
+    return out
+
+
+def _bounded_int(value, default, low, high, label):
+    if value in (None, ""):
         return default
-    return max(lo, min(hi, iv))
-
-
-def _opt_int(v):
-    if v in (None, "", "auto"):
-        return None
+    if isinstance(value, bool):
+        raise ValueError(f"{label} must be an integer between {low} and {high}")
     try:
-        return int(v)
-    except (TypeError, ValueError):
-        return None
+        parsed = int(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{label} must be an integer between {low} and {high}") from exc
+    if parsed < low or parsed > high:
+        raise ValueError(f"{label} must be between {low} and {high}")
+    return parsed
+
+
+def _device_label(devices, gpus, spec):
+    if not devices:
+        return spec.display_name
+    by_idx = {int(g["idx"]): (g.get("name") or f"GPU {g['idx']}") for g in gpus}
+    return " + ".join(by_idx.get(int(device), f"GPU {device}") for device in devices)
 
 
 def _cost_ctx_safe():
     import app as _app
     try:
         return _app._cost_ctx()
-    except Exception as e:
-        print(f"bench: cost context unavailable: {e}", flush=True)
+    except Exception as exc:
+        print(f"bench: cost context unavailable: {exc}", flush=True)
         return None
 
 
-def _run_row_to_dict(r):
-    (rid, host, endpoint, model, family, param_size, quant, size_bytes, status,
+def _safe(value):
+    try:
+        return json.loads(value) if value else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _run_row_to_dict(row):
+    (run_id, host, endpoint, model, family, param_size, quant, size_bytes, status,
      config, summary, gpu, error, created_at, started_at, ended_at,
-     energy_kwh, cost, avg_w) = r
+     energy_kwh, cost, avg_w, target_id, adapter_type, model_display_name,
+     context_mode, timing_source, target_snapshot, hardware_snapshot, provenance,
+     runtime_version, harness_version, benchmark_mode, repetitions, peak_w) = row
+    target_id = target_id or "ollama-legacy"
+    adapter_type = adapter_type or "ollama"
+    context_mode = context_mode or "per-request-configurable"
+    timing_source = timing_source or ("ollama-native" if adapter_type == "ollama" else "unavailable")
     return {
-        "id": rid, "host": host, "endpoint": endpoint, "model": model,
+        "id": run_id, "host": host, "endpoint": endpoint, "model": model,
+        "model_display_name": model_display_name or model,
+        "model_identity": f"{target_id}:{model}",
+        "target_id": target_id, "adapter_type": adapter_type,
         "family": family, "param_size": param_size, "quant": quant,
-        "size_bytes": size_bytes, "size_gb": round(size_bytes / 1073741824, 2) if size_bytes else None,
+        "size_bytes": size_bytes,
+        "size_gb": round(size_bytes / 1073741824, 2) if size_bytes else None,
         "status": status, "config": _safe(config), "summary": _safe(summary),
         "gpu": _safe(gpu), "error": error, "created_at": created_at,
         "started_at": started_at, "ended_at": ended_at,
-        "duration": (ended_at - started_at) if (ended_at and started_at) else None,
-        "energy_kwh": energy_kwh, "cost": cost, "avg_w": avg_w,
+        "duration": ended_at - started_at if ended_at and started_at else None,
+        "energy_kwh": energy_kwh, "cost": cost, "avg_w": avg_w, "peak_w": peak_w,
+        "context_mode": context_mode, "timing_source": timing_source,
+        "target_snapshot": _safe(target_snapshot),
+        "hardware_snapshot": _safe(hardware_snapshot),
+        "provenance": _safe(provenance), "runtime_version": runtime_version,
+        "harness_version": harness_version or "legacy",
+        "benchmark_mode": benchmark_mode or "legacy-context-sweep",
+        "repetition_count": repetitions or 1,
     }
 
 
-def _point_row_to_dict(p):
+def _point_row_to_dict(row):
     (ctx, num_gpu, gen_tps, prompt_tps, load_ms, ttft_ms, total_ms, eval_count,
      prompt_eval_count, vram_mb, ram_offload_mb, total_size_mb, gpu_fraction,
-     fit, gpus, ok, err) = p
+     fit, gpus, ok, error, char_per_s, timing_source, stats, context_mode) = row
     return {
-        "ctx": ctx, "num_gpu": num_gpu, "gen_tps": gen_tps, "prompt_tps": prompt_tps,
+        "ctx": ctx, "num_gpu": num_gpu, "gen_tps": gen_tps,
+        "prompt_tps": prompt_tps, "characters_per_second": char_per_s,
         "load_ms": load_ms, "ttft_ms": ttft_ms, "total_ms": total_ms,
         "eval_count": eval_count, "prompt_eval_count": prompt_eval_count,
-        "vram_mb": vram_mb, "ram_offload_mb": ram_offload_mb, "total_size_mb": total_size_mb,
-        "gpu_fraction": gpu_fraction, "fit": fit, "gpus": _safe(gpus) or [],
-        "ok": bool(ok), "err": err,
+        "vram_mb": vram_mb, "ram_offload_mb": ram_offload_mb,
+        "total_size_mb": total_size_mb, "gpu_fraction": gpu_fraction,
+        "fit": fit, "gpus": _safe(gpus) or [], "ok": bool(ok), "err": error,
+        "timing_source": timing_source or "ollama-native",
+        "stats": _safe(stats) or {},
+        "context_mode": context_mode or "per-request-configurable",
     }
 
 
-def _safe(txt):
-    # Narrow catch (not broad): our own stored JSON — a malformed blob is absent.
-    try:
-        return json.loads(txt) if txt else None
-    except (ValueError, TypeError):
-        return None
+def _repetition_row_to_dict(row):
+    (point_index, repetition, phase, ctx, ok, error, gen_tps, prompt_tps,
+     char_per_s, load_ms, ttft_ms, total_ms, generated_tokens, prompt_tokens,
+     timing_source, raw_timing, started_at, ended_at) = row
+    return {
+        "point_index": point_index, "repetition": repetition, "phase": phase,
+        "ctx": ctx, "ok": bool(ok), "error": error, "gen_tps": gen_tps,
+        "prompt_tps": prompt_tps, "characters_per_second": char_per_s,
+        "load_ms": load_ms, "ttft_ms": ttft_ms, "total_ms": total_ms,
+        "generated_tokens": generated_tokens, "prompt_tokens": prompt_tokens,
+        "timing_source": timing_source or "unavailable",
+        "raw_timing": _safe(raw_timing), "started_at": started_at, "ended_at": ended_at,
+    }
