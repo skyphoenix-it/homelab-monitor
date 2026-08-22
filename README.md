@@ -84,7 +84,8 @@ Set these under `environment:` in `docker-compose.yml` (all optional):
 | `BENCH_ENABLED` | `true` | Set `false` to disable active generation from the Benchmark Lab |
 | `BENCH_TARGETS_FILE` | `/data/benchmark-targets.json` | Credential-free target manifest. If absent, the legacy Ollama configuration is synthesized for backward compatibility |
 | `BENCH_ALLOW_REMOTE_TARGETS` | `0` | Explicit opt-in for LAN/remote target URLs; remote entries must still declare `billing: "local"` |
-| `ENABLE_CONTROLS` | `1` | Set `0` to remove the start/stop/restart buttons from the Containers and Services tabs |
+| `AGENTTEAM_URL` | `http://127.0.0.1:4310` | Optional credential-free loopback URL for AgentTeam runtime profiles, serving state, activity and exact task routes on the **AI Models** tab |
+| `ENABLE_CONTROLS` | `1` | Set `0` to disable write actions in Containers, Services and AgentTeam model operations while preserving their live read-only views |
 | `ALLOW_SELF_UPDATE` | `1` | Set `0` to disable in-app updating |
 | `WATCH_CONTAINERS` | — | Extra containers to scan for OOM (comma-separated) |
 | `WATCH_SERVICES` | — | systemd units to always show, even vendor ones (comma-separated) |

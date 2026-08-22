@@ -138,6 +138,7 @@ from backend.api.uptime_api import bp as _uptime_api_bp
 from backend.api.hosts_api import bp as _hosts_api_bp
 from backend.api.integrations import bp as _integrations_bp
 from backend.api.benchmarks import bp as _benchmarks_bp
+from backend.api.agentteam import bp as _agentteam_bp
 app.register_blueprint(_system_bp)
 app.register_blueprint(_gpu_bp)
 app.register_blueprint(_gpu_cockpit_bp)
@@ -147,6 +148,7 @@ app.register_blueprint(_uptime_api_bp)
 app.register_blueprint(_hosts_api_bp)
 app.register_blueprint(_integrations_bp)
 app.register_blueprint(_benchmarks_bp)
+app.register_blueprint(_agentteam_bp)
 
 # ── Prometheus gauges (defined once at module level) ──────────────────────────
 _GAUGES: dict = {}
