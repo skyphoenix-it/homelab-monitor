@@ -65,8 +65,8 @@ class FakeTargetHandler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.end_headers()
-        first = {"choices": [{"delta": {"content": "hello"}}]}
-        final = {"choices": [{"delta": {"content": " world"}}],
+        first = {"choices": [{"delta": {"reasoning_content": "hello"}}]}
+        final = {"choices": [],
                  "usage": {"prompt_tokens": 11, "completion_tokens": 2},
                  "timings": {"prompt_n": 11, "prompt_ms": 22,
                              "predicted_n": 2, "predicted_ms": 40}}

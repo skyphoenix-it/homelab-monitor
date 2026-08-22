@@ -559,8 +559,16 @@ class OpenAICompatibleAdapter(BenchmarkTargetAdapter):
                 final_payload.update(chunk)
                 choices = chunk.get("choices") or []
                 choice = choices[0] if choices and isinstance(choices[0], dict) else {}
-                piece = ((choice.get("delta") or {}).get("content") if is_chat
-                         else choice.get("text"))
+                if is_chat:
+                    delta = choice.get("delta") or {}
+                    # Reasoning models may stream visible/hidden thinking tokens
+                    # before ordinary `content`.  They still count toward the
+                    # provider's generated tokens, so the first non-empty
+                    # reasoning fragment is the truthful first-token event.
+                    piece = (delta.get("content") or delta.get("reasoning_content") or
+                             delta.get("reasoning"))
+                else:
+                    piece = choice.get("text")
                 if isinstance(piece, str) and piece:
                     if first_at is None:
                         first_at = time.monotonic()
