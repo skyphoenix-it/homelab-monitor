@@ -10190,10 +10190,13 @@ async function renderBenchSweep(rid){
   const throughput=pts.map(p=>exactTokens?p.gen_tps:p.characters_per_second), ptps=pts.map(p=>p.prompt_tps);
   const vram=pts.map(p=>p.vram_mb), off=pts.map(p=>p.ram_offload_mb);
   const acc=cv('--accent'), ok=cv('--ok'), warn=cv('--warn'), info=cv('--info'), mut=cv('--mut'), grid=cv('--free');
-  const baseOpts=(y1)=>({responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
-    scales:{x:{grid:{color:grid},ticks:{color:mut}},y:{grid:{color:grid},ticks:{color:mut},beginAtZero:true},
-      y1:y1?{position:'right',grid:{drawOnChartArea:false},ticks:{color:mut},beginAtZero:true}:undefined},
-    plugins:{legend:{labels:{color:cv('--tx'),boxWidth:12}}}});
+  const baseOpts=(withY1)=>{
+    const scales={x:{grid:{color:grid},ticks:{color:mut}},
+      y:{grid:{color:grid},ticks:{color:mut},beginAtZero:true}};
+    if(withY1) scales.y1={position:'right',grid:{drawOnChartArea:false},ticks:{color:mut},beginAtZero:true};
+    return {responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      scales,plugins:{legend:{labels:{color:cv('--tx'),boxWidth:12}}}};
+  };
   mk('bench-sweep-tps',{type:'line',data:{labels,datasets:[
     {label:exactTokens?'Gen tok/s':'Characters/s (tokens unavailable)',data:throughput,borderColor:acc,backgroundColor:acc+'22',fill:true,tension:.3,pointRadius:3,yAxisID:'y'},
     {label:'Prompt tok/s',data:ptps,borderColor:info,borderWidth:1.5,tension:.3,pointRadius:2,yAxisID:'y1'}]},

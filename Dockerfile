@@ -1,5 +1,4 @@
 FROM python:3.12-slim
-ARG HLM_GIT_REVISION=unknown
 WORKDIR /app
 
 # flask = web layer; jeepney = pure-Python D-Bus client used to read systemd
@@ -53,6 +52,7 @@ COPY launch.py             /app/launch.py
 
 # Identifies this image to the official MCP Registry (registry.modelcontextprotocol.io),
 # which validates OCI-packaged servers by matching this label to the published name.
+ARG HLM_GIT_REVISION=unknown
 LABEL io.modelcontextprotocol.server.name="io.github.SikamikanikoBG/homelab-monitor" \
       org.opencontainers.image.revision="${HLM_GIT_REVISION}"
 
