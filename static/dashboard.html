@@ -9960,11 +9960,13 @@ function buildBenchModelList(){
       ${benchLogo(id)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${bEsc(target.id+':'+id)}">${bEsc(m.displayName||id)}</span>
       <span class="bm-meta">${m.loaded?'<span class="badge ok" style="font-size:10px">loaded</span>':''}${meta}</span></label>`;
   }).join('') : `<div class="cap" style="padding:14px">${target&&target.ready?'No benchmarkable models reported by this target.':bEsc((target&&target.reason)||'Target unavailable.')}</div>`;
-  box.querySelectorAll('input[data-bm]').forEach(cb=>cb.onchange=()=>{
-    cb.checked?BENCH_SEL.add(cb.dataset.bm):BENCH_SEL.delete(cb.dataset.bm); updateBenchRunBtn();
-  });
   const n=all.length;
-  document.getElementById('bench-modelcount').textContent = `(${BENCH_SEL.size} of ${n} selected)`;
+  const syncCount=()=>{ document.getElementById('bench-modelcount').textContent = `${BENCH_SEL.size} / ${n} selected`; };
+  box.querySelectorAll('input[data-bm]').forEach(cb=>cb.onchange=()=>{
+    cb.checked?BENCH_SEL.add(cb.dataset.bm):BENCH_SEL.delete(cb.dataset.bm);
+    syncCount(); updateBenchRunBtn();
+  });
+  syncCount();
   updateBenchRunBtn();
 }
 
