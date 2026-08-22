@@ -175,10 +175,11 @@ def parse_openai_timing(payload, generated_text, ttft_ms, total_ms):
 
     gen_tps = prompt_tps = None
     timing_source = "unavailable"
-    generated_tokens = None
-    if predicted_n is not None and predicted_n >= 0 and predicted_per_second and predicted_per_second > 0:
+    generated_tokens = (int(predicted_n) if predicted_n is not None and predicted_n >= 0
+                        else (int(completion_tokens) if completion_tokens is not None and
+                              completion_tokens >= 0 else None))
+    if predicted_n is not None and predicted_n >= 2 and predicted_per_second and predicted_per_second > 0:
         gen_tps = round(predicted_per_second, 3)
-        generated_tokens = int(predicted_n)
         timing_source = "llama.cpp-native"
     elif (predicted_n is not None and predicted_n >= 2 and predicted_ms and
           predicted_ms >= 1.0):
@@ -188,13 +189,13 @@ def parse_openai_timing(payload, generated_text, ttft_ms, total_ms):
         gen_tps = round(predicted_n / (predicted_ms / 1000.0), 3)
         generated_tokens = int(predicted_n)
         timing_source = "llama.cpp-native"
-    elif completion_tokens is not None and completion_tokens >= 0 and total_ms and total_ms > 0:
+    elif completion_tokens is not None and completion_tokens >= 2 and total_ms and total_ms > 0:
         duration_ms = total_ms - (ttft_ms or 0)
-        if duration_ms <= 0:
+        if duration_ms < 1.0:
             duration_ms = total_ms
-        gen_tps = round(completion_tokens / (duration_ms / 1000.0), 3)
-        generated_tokens = int(completion_tokens)
-        timing_source = "client-stream" if ttft_ms is not None else "client-total"
+        if duration_ms >= 1.0:
+            gen_tps = round(completion_tokens / (duration_ms / 1000.0), 3)
+            timing_source = "client-stream" if ttft_ms is not None else "client-total"
     if prompt_n is not None and prompt_n >= 0 and prompt_per_second and prompt_per_second > 0:
         prompt_tps = round(prompt_per_second, 3)
         prompt_tokens = int(prompt_n)
@@ -208,10 +209,11 @@ def parse_openai_timing(payload, generated_text, ttft_ms, total_ms):
     char_per_s = None
     if gen_tps is None and text and total_ms and total_ms > 0:
         duration_ms = total_ms - (ttft_ms or 0)
-        if duration_ms <= 0:
+        if duration_ms < 1.0:
             duration_ms = total_ms
-        char_per_s = round(len(text) / (duration_ms / 1000.0), 3)
-        timing_source = "client-stream" if ttft_ms is not None else "client-total"
+        if duration_ms >= 1.0:
+            char_per_s = round(len(text) / (duration_ms / 1000.0), 3)
+            timing_source = "client-stream" if ttft_ms is not None else "client-total"
     load_ms = _number(timings.get("load_ms"))
     return {
         "gen_tps": gen_tps,

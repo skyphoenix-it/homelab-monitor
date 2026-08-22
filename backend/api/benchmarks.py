@@ -569,7 +569,7 @@ def bench_start():
         return jsonify({"ok": False, "error": f"at most {bench.MAX_MODELS_PER_JOB} models are allowed"}), 400
     try:
         repetitions = _bounded_int(body.get("repetitions"), 1 if legacy_compat else 3, 1, 20, "repetitions")
-        gen_tokens = _bounded_int(body.get("gen_tokens"), bench.DEFAULT_GEN_TOKENS, 1, 2048, "gen_tokens")
+        gen_tokens = _bounded_int(body.get("gen_tokens"), bench.DEFAULT_GEN_TOKENS, 2, 2048, "gen_tokens")
         prompt_tokens = _bounded_int(body.get("prompt_tokens"), bench.DEFAULT_PROMPT_TOKENS, 8, 8192, "prompt_tokens")
     except ValueError as exc:
         return jsonify({"ok": False, "error": str(exc)}), 400

@@ -197,13 +197,14 @@ class TestGenericMethodology(unittest.TestCase):
         self.assertIsNone(result["gen_tps"])
         self.assertEqual(result["char_per_s"], 4.0)
 
-    def test_pathological_one_token_native_window_uses_exact_usage_timing(self):
+    def test_pathological_one_token_window_never_claims_token_throughput(self):
         result = bench.parse_openai_timing(
             {"timings": {"predicted_n": 1, "predicted_ms": 0.001,
                          "predicted_per_second": 0},
              "usage": {"completion_tokens": 1}},
             "x", 100, 200)
-        self.assertEqual(result["gen_tps"], 10.0)
+        self.assertIsNone(result["gen_tps"])
+        self.assertEqual(result["char_per_s"], 10.0)
         self.assertEqual(result["timing_source"], "client-stream")
 
     def test_fixed_runtime_warmup_excluded_and_repetitions_preserved(self):

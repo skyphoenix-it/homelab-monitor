@@ -103,6 +103,9 @@ class TestBenchAPI(unittest.TestCase):
         response = self.client.post("/api/bench", json={
             "target_id": "swap", "models": ["same/model"], "num_gpu": 1000})
         self.assertEqual(response.status_code, 400)
+        response = self.client.post("/api/bench", json={
+            "target_id": "swap", "models": ["same/model"], "gen_tokens": 1})
+        self.assertEqual(response.status_code, 400)
         response = self.client.post(
             "/api/bench", data=b"{" + b" " * (benchmarks.MAX_REQUEST_BYTES + 1),
             content_type="application/json")
