@@ -102,6 +102,10 @@ def _reconcile_interrupted_once():
             return
         with _app.LOCK:
             bench_repo.reconcile_interrupted(int(time.time()), conn=_app.DB)
+            quarantined = bench_repo.quarantine_invalid_token_timing(conn=_app.DB)
+        if quarantined:
+            print(f"bench: quarantined {quarantined} historical invalid timing run(s)",
+                  flush=True)
         _RECONCILED = True
 
 
@@ -768,6 +772,17 @@ def _run_row_to_dict(row):
     adapter_type = adapter_type or "ollama"
     context_mode = context_mode or "per-request-configurable"
     timing_source = timing_source or ("ollama-native" if adapter_type == "ollama" else "unavailable")
+    parsed_summary = _safe(summary)
+    if status == "invalid" and isinstance(parsed_summary, dict):
+        # The raw repetition rows remain available from the detail endpoint,
+        # but invalid historical measurements must never be rankable through
+        # the list API, dashboard KPIs or read-only MCP summary tools.
+        parsed_summary = dict(parsed_summary)
+        for key in ("best_gen_tps", "best_prompt_tps", "characters_per_second",
+                    "min_load_ms"):
+            parsed_summary[key] = None
+        parsed_summary["invalid"] = True
+        parsed_summary["invalid_reason"] = error
     return {
         "id": run_id, "host": host, "endpoint": endpoint, "model": model,
         "model_display_name": model_display_name or model,
@@ -776,7 +791,7 @@ def _run_row_to_dict(row):
         "family": family, "param_size": param_size, "quant": quant,
         "size_bytes": size_bytes,
         "size_gb": round(size_bytes / 1073741824, 2) if size_bytes else None,
-        "status": status, "config": _safe(config), "summary": _safe(summary),
+        "status": status, "config": _safe(config), "summary": parsed_summary,
         "gpu": _safe(gpu), "error": error, "created_at": created_at,
         "started_at": started_at, "ended_at": ended_at,
         "duration": ended_at - started_at if ended_at and started_at else None,

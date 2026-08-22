@@ -23,6 +23,12 @@ class TestBenchmarkDashboard(unittest.TestCase):
         body = HTML[start:HTML.index("function fitPill", start)]
         self.assertNotIn("size_gb", body)
 
+    def test_invalid_historical_timing_is_not_ranked(self):
+        self.assertIn("runs.filter(r=>r.status==='done')", HTML)
+        self.assertIn("invalid timing", HTML)
+        self.assertIn("excluded from rankings and charts", HTML)
+        self.assertIn("quarantined", HTML)
+
 
 if __name__ == "__main__":
     unittest.main()

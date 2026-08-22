@@ -73,6 +73,42 @@ class TestBenchPersistence(unittest.TestCase):
         self.assertEqual(row[8], "interrupted")
         self.assertIn("restarted", row[12])
 
+    def test_one_token_historical_throughput_is_quarantined_without_data_loss(self):
+        now = int(time.time())
+        repo.insert_run(
+            "bad-window", "local", "http://127.0.0.1:8091", "m",
+            None, None, None, None, "done", "{}", "[]", now, now,
+            metadata={"target_id": "swap", "adapter_type": "llama-swap",
+                      "context_mode": "fixed-runtime", "repetitions": 2},
+            conn=self.db)
+        for repetition in (1, 2):
+            repo.insert_repetition(
+                "bad-window", 0, repetition, "measured",
+                {"ok": True, "gen_tps": 1000000.0, "generated_tokens": 1,
+                 "timing_source": "llama.cpp-native"}, conn=self.db)
+
+        self.assertEqual(repo.quarantine_invalid_token_timing(conn=self.db), 1)
+        row = repo.get_run("bad-window", conn=self.db)
+        self.assertEqual(row[8], "invalid")
+        self.assertIn("one-token", row[12])
+        self.assertEqual(len(repo.get_repetitions("bad-window", conn=self.db)), 2)
+        self.assertEqual(repo.quarantine_invalid_token_timing(conn=self.db), 0)
+
+    def test_valid_multi_token_run_is_not_quarantined(self):
+        now = int(time.time())
+        repo.insert_run(
+            "valid-window", "local", "http://127.0.0.1:8091", "m",
+            None, None, None, None, "done", "{}", "[]", now, now,
+            metadata={"target_id": "swap", "adapter_type": "llama-swap"},
+            conn=self.db)
+        repo.insert_repetition(
+            "valid-window", 0, 1, "measured",
+            {"ok": True, "gen_tps": 50.0, "generated_tokens": 32,
+             "timing_source": "llama.cpp-native"}, conn=self.db)
+
+        self.assertEqual(repo.quarantine_invalid_token_timing(conn=self.db), 0)
+        self.assertEqual(repo.get_run("valid-window", conn=self.db)[8], "done")
+
 
 if __name__ == "__main__":
     unittest.main()

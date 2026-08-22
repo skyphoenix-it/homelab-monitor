@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 import app
 from backend.api import benchmarks
+from backend.db.repos import bench as bench_repo
 from tests.test_bench_targets import FakeServer
 
 
@@ -154,6 +155,31 @@ class TestBenchAPI(unittest.TestCase):
         self.assertEqual(response.status_code, 409)
         with benchmarks._JOB_LOCK:
             benchmarks._JOB["active"] = False
+
+    def test_invalid_historical_run_is_quarantined_and_unrankable(self):
+        now = int(time.time())
+        bench_repo.insert_run(
+            "historical-bad", "local", self.fake.url, "same/model",
+            None, None, None, None, "done", "{}", "[]", now, now,
+            metadata={"target_id": "swap", "adapter_type": "llama-swap",
+                      "context_mode": "fixed-runtime", "repetitions": 1},
+            conn=app.DB)
+        bench_repo.update_run(
+            "summary=?", [json.dumps({"best_gen_tps": 1000000.0}), "historical-bad"],
+            conn=app.DB)
+        bench_repo.insert_repetition(
+            "historical-bad", 0, 1, "measured",
+            {"ok": True, "gen_tps": 1000000.0, "generated_tokens": 1,
+             "timing_source": "llama.cpp-native"}, conn=app.DB)
+
+        listing = self.client.get("/api/bench?target_id=swap").get_json()
+        row = next(item for item in listing["runs"] if item["id"] == "historical-bad")
+        self.assertEqual(row["status"], "invalid")
+        self.assertIsNone(row["summary"]["best_gen_tps"])
+        self.assertTrue(row["summary"]["invalid"])
+        detail = self.client.get("/api/bench/historical-bad").get_json()
+        self.assertEqual(detail["repetitions"][0]["gen_tps"], 1000000.0)
+        self.assertIn("one-token", detail["error"])
 
 
 if __name__ == "__main__":

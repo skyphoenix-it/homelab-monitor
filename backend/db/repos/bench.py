@@ -2,6 +2,12 @@
 from backend.db import connection
 
 
+INVALID_TOKEN_TIMING_REASON = (
+    "historical result quarantined: token throughput was derived only from "
+    "one-token completion windows; raw repetition evidence is preserved"
+)
+
+
 RUN_COLUMNS = (
     "id,host,endpoint,model,family,param_size,quant,size_bytes,status,"
     "config,summary,gpu,error,created_at,started_at,ended_at,energy_kwh,cost,avg_w,"
@@ -168,6 +174,35 @@ def reconcile_interrupted(at, reason="monitor restarted while benchmark was acti
         "UPDATE bench_runs SET status='interrupted',ended_at=COALESCE(ended_at,?),"
         "error=COALESCE(error,?) WHERE status IN ('queued','running')",
         (int(at), str(reason)[:300]))
+    c.commit()
+    return cur.rowcount
+
+
+def quarantine_invalid_token_timing(reason=INVALID_TOKEN_TIMING_REASON, conn=None):
+    """Fail closed for historical runs produced before the multi-token guard.
+
+    Old llama.cpp adapters could turn a one-token / 0.001 ms native timing into
+    an enormous but meaningless tok/s value.  Keep every point and repetition
+    for audit, but remove such runs from the official ``done`` population.
+
+    A run is quarantined only when it has measured token-throughput rows and
+    *all* of those rows used fewer than two generated tokens.  This deliberately
+    avoids a model-size or tok/s threshold, since genuinely fast small models
+    must remain valid.
+    """
+    c = conn or connection()
+    cur = c.execute(
+        "UPDATE bench_runs SET status='invalid',error=COALESCE(error,?) "
+        "WHERE status='done' "
+        "AND EXISTS (SELECT 1 FROM bench_repetitions r "
+        "            WHERE r.run_id=bench_runs.id AND r.phase='measured' "
+        "              AND r.ok=1 AND r.gen_tps IS NOT NULL "
+        "              AND COALESCE(r.generated_tokens,0)<2) "
+        "AND NOT EXISTS (SELECT 1 FROM bench_repetitions r "
+        "                WHERE r.run_id=bench_runs.id AND r.phase='measured' "
+        "                  AND r.ok=1 AND r.gen_tps IS NOT NULL "
+        "                  AND COALESCE(r.generated_tokens,0)>=2)",
+        (str(reason)[:300],))
     c.commit()
     return cur.rowcount
 

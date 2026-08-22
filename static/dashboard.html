@@ -10088,7 +10088,7 @@ function renderBenchTable(runs, cur){
   card.hidden = runs.length===0;
   if(!runs.length) return;
   const rows=benchTableRows(runs);
-  const maxGen=Math.max(1,...runs.map(r=>(r.summary||{}).best_gen_tps||0));
+  const maxGen=Math.max(1,...runs.filter(r=>r.status==='done').map(r=>(r.summary||{}).best_gen_tps||0));
   const head=BCOLS.map(c=>{
     if(!c.sortable) return `<th style="${c.thStyle||''}">${bEsc(c.label)}</th>`;
     const on=BENCH_SORT.k===c.k, arr=on?(BENCH_SORT.dir<0?' ▾':' ▴'):'';
@@ -10130,12 +10130,15 @@ function benchRow(r,cur,maxGen){
   let ic='';
   if(active) ic='<span class="bench-spin" style="margin-right:6px"></span>';
   else if(r.status==='error') ic=`<span class="mc-sdot mc-offdot" title="${bEsc(r.error||'error')}" style="margin-right:6px"></span>`;
+  else if(r.status==='invalid') ic=`<span class="mc-sdot mc-offdot" title="${bEsc(r.error||'invalid timing evidence')}" style="margin-right:6px"></span>`;
   else if(r.status==='canceled') ic='<span class="mc-sdot" title="canceled" style="margin-right:6px;background:var(--mut)"></span>';
   const cb = done?`<input type="checkbox" class="bench-cmp-cb" data-rid="${bEsc(r.id)}" ${BENCH_CMP.has(r.id)?'checked':''} title="add to Compare">`:'';
   const dash='<span class="muted">—</span>';
   const gen = done
     ? `${benchSpeedHTML(r)}${s.best_gen_tps!=null?`<div class="bench-minibar"><i style="width:${Math.max(3,((s.best_gen_tps||0)/maxGen)*100)}%;background:${benchFam(r.model).c}"></i></div>`:''}`
-    : (active?'<span class="muted">running…</span>':(r.status==='error'?'<span style="color:var(--crit)">failed</span>':dash));
+    : (active?'<span class="muted">running…</span>':
+      (r.status==='error'?'<span style="color:var(--crit)">failed</span>':
+      (r.status==='invalid'?'<span class="badge crit" title="'+bEsc(r.error||'invalid timing evidence')+'">invalid timing</span>':dash)));
   const ttft=benchMedianMetric(r,'ttft_ms'), cv=benchMetricCV(r,'gen_tps');
   const target=`<b>${bEsc(r.target_id||'ollama-legacy')}</b><div class="muted">${bEsc(r.adapter_type||'ollama')}${r.runtime_version?(' · '+bEsc(r.runtime_version)):''}</div>`;
   const context=r.context_mode==='per-request-configurable'
@@ -10172,9 +10175,17 @@ async function renderBenchSweep(rid){
     }
   }
   renderBenchEvidence(d);
-  const pts=(d.points||[]).filter(p=>p.ok).sort((a,b)=>(a.ctx||0)-(b.ctx||0));
   const tpsBox=document.getElementById('bench-sweep-tps').parentElement;
   const vramBox=document.getElementById('bench-sweep-vram').parentElement;
+  if(d.status==='invalid'){
+    tpsBox.hidden=true; vramBox.hidden=true;
+    document.getElementById('bench-sweep-title').textContent='⚠ Invalid historical measurement';
+    document.getElementById('bench-sweep-cap').innerHTML=
+      `<b style="color:var(--crit)">${bEsc(d.error||'This run contains invalid timing evidence.')}</b> `+
+      `It is excluded from rankings and charts. Raw repetitions remain available below for audit.`;
+    return;
+  }
+  const pts=(d.points||[]).filter(p=>p.ok).sort((a,b)=>(a.ctx||0)-(b.ctx||0));
   if(!pts.length){
     tpsBox.hidden=true; vramBox.hidden=true;
     document.getElementById('bench-sweep-title').textContent='📈 Measurement detail';
@@ -10242,8 +10253,12 @@ function renderBenchEvidence(d){
   ];
   document.getElementById('bench-evidence-summary').innerHTML=items.map(([k,v])=>`<div class="bench-evidence-item"><b>${bEsc(k)}</b>${bEsc(v==null?'not reported':v)}</div>`).join('');
   document.getElementById('bench-evidence-body').innerHTML=reps.length?reps.map(r=>{
-    const speed=r.gen_tps!=null?(bTps(r.gen_tps)+' tok/s'):(r.characters_per_second!=null?(bTps(r.characters_per_second)+' char/s'):'—');
-    return `<tr><td>${bEsc(r.phase)}</td><td>${r.repetition}</td><td>${r.ctx?bCtx(r.ctx):'—'}</td><td>${speed}</td><td>${bMs(r.ttft_ms)}</td><td>${bMs(r.total_ms)}</td><td>${bEsc(r.timing_source||'unavailable')}</td><td>${r.ok?'<span class="badge ok">ok</span>':`<span class="badge crit" title="${bEsc(r.error||'failed')}">failed</span>`}</td></tr>`;
+    const quarantined=d.status==='invalid';
+    const speed=quarantined?'<span class="badge crit">quarantined</span>':
+      (r.gen_tps!=null?(bTps(r.gen_tps)+' tok/s'):(r.characters_per_second!=null?(bTps(r.characters_per_second)+' char/s'):'—'));
+    const state=quarantined?'<span class="badge crit">invalid</span>':
+      (r.ok?'<span class="badge ok">ok</span>':`<span class="badge crit" title="${bEsc(r.error||'failed')}">failed</span>`);
+    return `<tr><td>${bEsc(r.phase)}</td><td>${r.repetition}</td><td>${r.ctx?bCtx(r.ctx):'—'}</td><td>${speed}</td><td>${bMs(r.ttft_ms)}</td><td>${bMs(r.total_ms)}</td><td>${bEsc(r.timing_source||'unavailable')}</td><td>${state}</td></tr>`;
   }).join(''):'<tr><td colspan="8" class="muted">No repetition evidence was stored for this legacy run.</td></tr>';
   const raw={target_snapshot:d.target_snapshot,hardware_snapshot:d.hardware_snapshot,config:d.config,
     summary:d.summary,provenance:d.provenance,points:d.points,repetitions:reps};
