@@ -96,6 +96,133 @@ class TestAgentTeamModels(unittest.TestCase):
                 with self.assertRaises(agentteam.AgentTeamBridgeError):
                     agentteam._target()
 
+    def test_recommendations_proxy_whitelists_query(self):
+        payload = {"recommendations": [], "generatedAt": "2026-08-23T00:00:00Z"}
+        with patch.object(agentteam, "_agentteam_request", return_value=(200, payload)) as upstream:
+            response = self.client.get(
+                "/api/agentteam/recommendations?suiteVersionId=SUITE-1&mode=controlled")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.get_json()["available"])
+        upstream.assert_called_once_with(
+            "GET", "/api/benchmarks/recommendations?suiteVersionId=SUITE-1&mode=controlled")
+
+        response = self.client.get("/api/agentteam/recommendations?scope=local")
+        self.assertEqual(response.status_code, 400)
+        response = self.client.get("/api/agentteam/recommendations?mode=blended")
+        self.assertEqual(response.status_code, 400)
+
+    def test_unavailable_recommendations_degrade_without_fake_data(self):
+        with patch.object(agentteam, "_agentteam_request", return_value=(404, {"error": "not found"})):
+            response = self.client.get("/api/agentteam/recommendations")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json(), {
+            "available": False,
+            "controls_enabled": True,
+            "reason": "AgentTeam endpoint is unavailable",
+        })
+
+    def test_operation_list_query_is_bounded(self):
+        with patch.object(agentteam, "_agentteam_request",
+                          return_value=(200, {"operations": []})) as upstream:
+            response = self.client.get(
+                "/api/agentteam/operations?state=RUNNING&profileId=local-coder&limit=25")
+        self.assertEqual(response.status_code, 200)
+        upstream.assert_called_once_with(
+            "GET", "/api/models/operations?state=RUNNING&profileId=local-coder&limit=25")
+
+        for query in ("limit=0", "limit=201", "limit=2.5", "state=ready",
+                      "profileId=bad%3Bprofile", "extra=1", "limit=2&limit=3"):
+            with self.subTest(query=query):
+                response = self.client.get("/api/agentteam/operations?" + query)
+                self.assertEqual(response.status_code, 400)
+
+    def test_operation_create_forwards_only_exact_fields(self):
+        result = {"ok": True, "operation": {"id": "OP-1", "state": "QUEUED"}}
+        with patch.object(agentteam, "_agentteam_request", return_value=(202, result)) as upstream:
+            response = self.client.post("/api/agentteam/operations", json={
+                "idempotencyKey": "ui-20260823-1",
+                "runtimeProfileId": "local-coder",
+                "action": "set_context",
+                "context": 65536,
+            })
+        self.assertEqual(response.status_code, 202)
+        upstream.assert_called_once_with("POST", "/api/models/operations", {
+            "idempotencyKey": "ui-20260823-1",
+            "runtimeProfileId": "local-coder",
+            "action": "set_context",
+            "context": 65536,
+        }, timeout=30)
+
+        bad_bodies = (
+            {},
+            {"idempotencyKey": "key", "runtimeProfileId": "bad;profile", "action": "warm"},
+            {"idempotencyKey": "key", "runtimeProfileId": "local-coder", "action": "warm", "context": 2},
+            {"idempotencyKey": "key", "runtimeProfileId": "local-coder", "action": "verify", "extra": True},
+        )
+        for body in bad_bodies:
+            with self.subTest(body=body):
+                response = self.client.post("/api/agentteam/operations", json=body)
+                self.assertEqual(response.status_code, 400)
+
+    def test_operation_mutations_remain_controls_gated(self):
+        with patch.object(app, "ENABLE_CONTROLS", False), \
+             patch.object(agentteam, "_agentteam_request") as upstream:
+            create = self.client.post("/api/agentteam/operations", json={
+                "idempotencyKey": "key", "runtimeProfileId": "local-coder", "action": "warm",
+            })
+            cancel = self.client.post("/api/agentteam/operations/OP-1/cancel",
+                                      json={"reason": "Operator requested cancellation"})
+            maintenance = self.client.put("/api/agentteam/maintenance/swap",
+                                          json={"locked": True, "reason": "Planned work"})
+        self.assertEqual(create.status_code, 403)
+        self.assertEqual(cancel.status_code, 403)
+        self.assertEqual(maintenance.status_code, 403)
+        upstream.assert_not_called()
+
+    def test_operation_cancel_requires_exact_reason(self):
+        with patch.object(agentteam, "_agentteam_request",
+                          return_value=(200, {"ok": True})) as upstream:
+            response = self.client.post("/api/agentteam/operations/OP-1/cancel",
+                                        json={"reason": "No longer needed"})
+        self.assertEqual(response.status_code, 200)
+        upstream.assert_called_once_with(
+            "POST", "/api/models/operations/OP-1/cancel",
+            {"reason": "No longer needed"}, timeout=30)
+        self.assertEqual(self.client.post(
+            "/api/agentteam/operations/OP-1/cancel", json={"reason": ""}).status_code, 400)
+
+    def test_capacity_requires_exact_profile_and_context(self):
+        with patch.object(agentteam, "_agentteam_request",
+                          return_value=(200, {"state": "FITS_NOW"})) as upstream:
+            response = self.client.get(
+                "/api/agentteam/capacity?profileId=local-coder&context=65536")
+        self.assertEqual(response.status_code, 200)
+        upstream.assert_called_once_with(
+            "GET", "/api/models/capacity?profileId=local-coder&context=65536")
+        self.assertEqual(self.client.get("/api/agentteam/capacity").status_code, 400)
+        self.assertEqual(self.client.get(
+            "/api/agentteam/capacity?profileId=local-coder&context=0").status_code, 400)
+
+    def test_maintenance_is_group_scoped_and_strict(self):
+        with patch.object(agentteam, "_agentteam_request",
+                          return_value=(200, {"locked": False, "group": "swap"})) as upstream:
+            read = self.client.get("/api/agentteam/maintenance/swap")
+        self.assertEqual(read.status_code, 200)
+        upstream.assert_called_once_with("GET", "/api/models/maintenance/swap")
+
+        with patch.object(agentteam, "_agentteam_request",
+                          return_value=(200, {"ok": True})) as upstream:
+            update = self.client.put("/api/agentteam/maintenance/swap", json={
+                "locked": True, "reason": "Planned model refresh",
+            })
+        self.assertEqual(update.status_code, 200)
+        upstream.assert_called_once_with(
+            "PUT", "/api/models/maintenance/swap",
+            {"locked": True, "reason": "Planned model refresh"}, timeout=30)
+        self.assertEqual(self.client.put(
+            "/api/agentteam/maintenance/swap", json={"locked": 1, "reason": "x"}).status_code, 400)
+        self.assertEqual(self.client.get("/api/agentteam/maintenance/bad%3Bgroup").status_code, 400)
+
     def test_bridge_source_never_owns_the_router_admin_token(self):
         with open(agentteam.__file__, encoding="utf-8") as handle:
             source = handle.read()

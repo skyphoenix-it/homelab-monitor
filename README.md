@@ -96,6 +96,8 @@ Set these under `environment:` in `docker-compose.yml` (all optional):
 | `HOST_ROOT` | `/rootfs` | Mount point of the read-only host root |
 | `DOCKER_SOCK` | `/var/run/docker.sock` | Docker socket to read containers from |
 
+When AgentTeam is available, **AI Models** provides four native subsections: Overview, Advisor, Operations, and Library. Advisor shows official task-fit recommendations and separate HomeLab performance evidence; routes change only after explicit confirmation. Operations mirrors AgentTeam's persistent queue, maintenance locks, active-session blockers, and exact measured capacity states. HomeLab never stores router credentials or invents missing quality/capacity data.
+
 History lives in `./data/gpu.db` (a bind mount), so it survives restarts and upgrades. Alerts, the systemd D-Bus mount, and per-server tuning → [**Configuration docs**](https://sikamikanikobg.github.io/homelab-monitor/configuration/).
 
 ## Under the hood

@@ -712,6 +712,28 @@ th{font-size:10px;text-transform:uppercase;letter-spacing:.05em}
 .at-section{margin-top:12px;border-top:1px solid var(--bd);padding-top:11px}.at-section>summary{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:650;list-style:none}.at-section>summary::-webkit-details-marker{display:none}.at-section>summary::before{content:'▸';color:var(--mut);font-size:10px}.at-section[open]>summary::before{content:'▾'}.at-section>summary .pill{margin-left:auto;font-weight:400}.at-section table{margin-top:10px}.at-section select{width:100%;min-width:240px}
 .at-activity{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.at-activity>div{border:1px solid var(--bd);border-radius:9px;padding:10px;background:rgba(127,127,127,.04);min-width:0}.at-activity h3{font-size:11px;margin:0 0 7px;text-transform:uppercase;color:var(--mut)}.at-event{padding:6px 0;border-top:1px solid var(--bd);font-size:11px;overflow:hidden;text-overflow:ellipsis}.at-event:first-of-type{border-top:0}.at-event small{display:block;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .at-error{padding:12px;border:1px solid var(--warn);border-radius:7px;background:var(--warnbg);color:var(--warn)}
+/* AI Models workspace: native sub-navigation and evidence/operations surfaces. */
+.at-subnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px;padding:5px;border:1px solid var(--bd);border-radius:9px;background:var(--inset)}
+.at-subnav button{min-width:0;display:grid;gap:2px;padding:9px 11px;border:1px solid transparent;border-radius:6px;color:var(--mut);background:transparent;text-align:left;cursor:pointer;font:inherit;font-weight:650}
+.at-subnav button span{overflow:hidden;font-size:10px;font-weight:400;text-overflow:ellipsis;white-space:nowrap}.at-subnav button.on{border-color:var(--bd);color:var(--tx);background:var(--card);box-shadow:0 1px 2px #0002}.at-subnav button.on span{color:var(--mut)}
+.at-view[hidden]{display:none}.at-advisor-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0}.at-advisor-toolbar .cap{margin:0;max-width:650px}
+.at-advisor-toolbar .rb-group{display:inline-flex;flex-wrap:nowrap;overflow-x:auto;border:1px solid var(--bd);border-radius:7px}.at-advisor-toolbar .rb{flex:none;border-right:1px solid var(--bd);font-size:11px}.at-advisor-toolbar .rb:last-child{border-right:0}
+.at-advisor-summary,.at-ops-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 12px}.at-advisor-summary .kpi,.at-ops-summary .kpi{min-width:0}.at-advisor-summary .kpi .v,.at-ops-summary .kpi .v{font-size:17px}.at-advisor-summary .kpi .s,.at-ops-summary .kpi .s{font-size:10px}
+.at-advisor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:9px}.at-route-card{min-width:0;display:grid;gap:10px;padding:12px;border:1px solid var(--bd);border-radius:9px;background:var(--inset)}
+.at-route-h{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.at-route-h>div{min-width:0}.at-route-h h3{margin:0;font-size:13px}.at-route-h small{display:block;margin-top:2px;color:var(--mut);font-size:10px}
+.at-route-models{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:7px}.at-route-model{min-width:0;padding:8px;border:1px solid var(--bd);border-radius:7px;background:var(--card)}.at-route-model span{display:block;color:var(--mut);font-size:9px;text-transform:uppercase;letter-spacing:.05em}.at-route-model b,.at-route-model code{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.at-route-model b{margin-top:3px;font-size:11px}.at-route-model code{margin-top:2px;color:var(--mut);font-size:9px}.at-route-arrow{color:var(--mut);font-size:12px}
+.at-bestfor{display:inline-flex;width:max-content;padding:2px 7px;border:1px solid color-mix(in srgb,var(--ok) 45%,var(--bd));border-radius:9px;color:var(--ok);background:var(--okbg);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.at-score-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.at-score{min-width:0;padding:7px;border-left:2px solid var(--info);background:var(--card)}.at-score:nth-child(2){border-left-color:var(--ok)}.at-score:nth-child(3){border-left-color:var(--warn)}.at-score span,.at-score small{display:block;color:var(--mut);font-size:9px}.at-score b{display:block;overflow:hidden;margin:3px 0 1px;font-family:var(--mono);font-size:14px;text-overflow:ellipsis;white-space:nowrap}
+.at-evidence{border-top:1px solid var(--bd);padding-top:8px}.at-evidence summary{display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--mut);font-size:10px;list-style:none}.at-evidence summary::-webkit-details-marker{display:none}.at-evidence summary::before{content:'▸'}.at-evidence[open] summary::before{content:'▾'}.at-evidence dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 9px;margin:8px 0 0;font-size:10px}.at-evidence dt{color:var(--mut)}.at-evidence dd{overflow-wrap:anywhere;margin:0;text-align:right}.at-evidence-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.at-evidence-actions .btn{font-size:10px;padding:5px 8px}.at-route-reason{min-height:30px;margin:0;color:var(--mut);font-size:10px;line-height:1.45}
+.at-advisor-empty{padding:22px;border:1px dashed var(--bd);border-radius:9px;text-align:center;color:var(--mut)}
+.at-ops-layout{display:grid;grid-template-columns:minmax(270px,.7fr) minmax(0,1.3fr);gap:12px;align-items:start}.at-ops-panel{min-width:0;padding:12px;border:1px solid var(--bd);border-radius:9px;background:var(--inset)}.at-ops-panel>h3{display:flex;align-items:center;gap:8px;margin:0 0 9px;font-size:12px}.at-ops-panel>h3 .pill{margin-left:auto;font-weight:400}
+.at-op-form{display:grid;gap:9px}.at-op-form label,.at-maint-form label{display:grid;gap:4px;color:var(--mut);font-size:10px}.at-op-form select,.at-op-form input,.at-maint-form input{width:100%;min-width:0}.at-op-form .at-form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.at-op-form .cap{margin:0}.at-op-form .btn{width:100%}
+.at-capacity-legend{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}.at-capacity-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:7px}.at-capacity-card{min-width:0;display:grid;gap:6px;padding:9px;border:1px solid var(--bd);border-radius:7px;background:var(--card)}.at-capacity-card header{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}.at-capacity-card h4,.at-capacity-card code{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.at-capacity-card h4{margin:0;font-size:11px}.at-capacity-card code{color:var(--mut);font-size:9px}.at-capacity-card p{margin:0;color:var(--mut);font-size:10px;line-height:1.4}.at-capacity-card dl{display:grid;grid-template-columns:1fr auto;gap:3px 7px;margin:0;font-size:9px}.at-capacity-card dt{color:var(--mut)}.at-capacity-card dd{margin:0;text-align:right}
+.at-op-list{display:grid;gap:7px}.at-op{min-width:0;border:1px solid var(--bd);border-radius:8px;background:var(--card)}.at-op>summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px;cursor:pointer;list-style:none}.at-op>summary::-webkit-details-marker{display:none}.at-op>summary>div{min-width:0}.at-op>summary b,.at-op>summary code{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.at-op>summary b{font-size:11px}.at-op>summary code{margin-top:2px;color:var(--mut);font-size:9px}.at-op-time{color:var(--mut);font-size:9px;white-space:nowrap}.at-op-detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:9px;border-top:1px solid var(--bd);font-size:10px}.at-op-detail>div{min-width:0}.at-op-detail span{display:block;color:var(--mut);font-size:9px;text-transform:uppercase}.at-op-detail b,.at-op-detail code{display:block;margin-top:2px;overflow-wrap:anywhere}.at-op-detail .at-op-wide{grid-column:1/-1}.at-op-detail .btn{width:max-content;margin-top:3px;font-size:10px}
+.at-maint-grid{display:grid;gap:7px}.at-maint{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px;border:1px solid var(--bd);border-radius:7px;background:var(--card)}.at-maint>div{min-width:0}.at-maint b,.at-maint small{display:block}.at-maint b{font-size:11px}.at-maint small{margin-top:2px;color:var(--mut);font-size:9px}.at-maint .btn{font-size:10px}.at-blockers{display:grid;gap:5px;margin-top:9px}.at-blocker{display:flex;justify-content:space-between;gap:8px;padding:7px;border-left:2px solid var(--warn);background:var(--warnbg);font-size:10px}.at-blocker span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.at-blocker code{color:var(--mut);font-size:9px}
+@media(max-width:980px){.at-ops-layout{grid-template-columns:1fr}.at-advisor-summary,.at-ops-summary{grid-template-columns:1fr 1fr}.at-subnav{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){.at-subnav{display:flex;overflow-x:auto}.at-subnav button{flex:0 0 145px}.at-subnav button span{white-space:normal}.at-advisor-toolbar{align-items:stretch;flex-direction:column}.at-route-models{grid-template-columns:1fr}.at-route-arrow{text-align:center;transform:rotate(90deg)}.at-score-grid{grid-template-columns:1fr}.at-advisor-summary,.at-ops-summary{grid-template-columns:1fr 1fr}.at-ops-panel{padding:10px}.at-op-form .at-form-row{grid-template-columns:1fr}.at-op>summary{grid-template-columns:auto minmax(0,1fr)}.at-op-time{grid-column:2}.at-op-detail{grid-template-columns:1fr}.at-op-detail .at-op-wide{grid-column:auto}.at-maint{grid-template-columns:1fr}.at-maint .btn{width:100%}}
+@media(max-width:390px){.at-advisor-grid,.at-capacity-grid{grid-template-columns:1fr}.at-advisor-summary,.at-ops-summary{grid-template-columns:1fr}.at-subnav button{flex-basis:132px}}
 /* Disk I/O device cards — same building blocks as everywhere else in the app
    (.card/.kpi/.dbar/.pill/.badge/.mspark), just arranged per-device. */
 .dio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
@@ -1820,35 +1842,80 @@ body.mc-customizing .mc-board .mc-widget{ border-radius:12px }
 
 <!-- ───────── AI Models ───────── -->
 <section data-tab="models" hidden>
-  <div class="card" id="agentteam-model-card">
-    <div class="card-h at-card-h">
-      <h2>🧠 Model operations</h2>
-      <span class="ch-meta">AgentTeam · exact runtime profiles</span>
-      <span class="ch-space"></span><span class="badge info" id="agentteam-model-status">connecting</span>
-      <button class="btn" id="agentteam-model-refresh" type="button">↻ Refresh</button>
+  <nav class="at-subnav" id="ai-model-subnav" aria-label="AI Models sections">
+    <button type="button" data-ai-model-view="overview">Overview<span>Live runtime state</span></button>
+    <button type="button" data-ai-model-view="advisor">Advisor<span>Best model by task</span></button>
+    <button type="button" data-ai-model-view="operations">Operations<span>Queue &amp; maintenance</span></button>
+    <button type="button" data-ai-model-view="library">Library<span>Installed &amp; historical</span></button>
+  </nav>
+
+  <div class="at-view" id="ai-model-overview" data-ai-model-panel="overview">
+    <div class="card" id="agentteam-model-card">
+      <div class="card-h at-card-h">
+        <h2>🧠 Model overview</h2>
+        <span class="ch-meta">AgentTeam · exact runtime profiles</span>
+        <span class="ch-space"></span><span class="badge info" id="agentteam-model-status">connecting</span>
+        <button class="btn" id="agentteam-model-refresh" type="button">↻ Refresh</button>
+      </div>
+      <div class="ins info at-policy"><div class="ic">◎</div><div><div class="t">Exact-profile control</div><div class="d">Live local serving state and task routing. No silent model substitution or paid-API fallback.</div></div></div>
+      <div id="agentteam-model-body" style="margin-top:10px"><div class="muted">Reading AgentTeam on the host loopback…</div></div>
     </div>
-    <div class="ins info at-policy"><div class="ic">◎</div><div><div class="t">Exact-profile control</div><div class="d">Live local serving state and task routing. No silent model substitution or paid-API fallback.</div></div></div>
-    <div id="agentteam-model-body" style="margin-top:10px"><div class="muted">Reading AgentTeam on the host loopback…</div></div>
   </div>
-  <div class="card" id="registry-card" hidden>
-    <div class="card-h">
-      <h2 data-i18n="registry.title">📦 Installed models</h2>
-      <span class="ch-meta" id="registry-summary"></span>
-      <span class="ch-space"></span>
-      <input type="text" id="registry-filter" class="field" autocomplete="off" spellcheck="false"
-             style="width:180px;font-size:12px;padding:5px 8px"
-             placeholder="Filter by model or provider…">
-      <label class="muted" style="display:flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap"
-             title="Show every host's inventory instead of just the selected one">
-        <input type="checkbox" id="registry-allhosts"><span data-i18n="registry.allhosts">All hosts</span></label>
-      <button class="btn" id="registry-refresh" type="button"
-              data-i18n="registry.refresh" title="Refresh registry">↻ Refresh</button>
+
+  <div class="at-view" id="ai-model-advisor" data-ai-model-panel="advisor" hidden>
+    <div class="card">
+      <div class="card-h at-card-h">
+        <h2>🧭 Model advisor</h2>
+        <span class="ch-meta">Evidence-backed task routing</span>
+        <span class="ch-space"></span><span class="badge info" id="agentteam-advisor-status">not loaded</span>
+        <button class="btn" id="agentteam-advisor-refresh" type="button">↻ Refresh</button>
+      </div>
+      <div class="at-advisor-toolbar">
+        <div class="rb-group" id="agentteam-advisor-scope" role="group" aria-label="Recommendation profile scope">
+          <button class="rb" type="button" data-at-scope="ready">All READY</button>
+          <button class="rb" type="button" data-at-scope="local">Local only</button>
+          <button class="rb" type="button" data-at-scope="subscription">Subscription only</button>
+        </div>
+        <span class="cap">Quality, reliability and performance remain separate. Only rankable evidence can produce a recommendation.</span>
+      </div>
+      <div id="agentteam-advisor-body"><div class="muted">Open Advisor to load recommendation evidence from AgentTeam.</div></div>
     </div>
-    <div id="registry-body"></div>
-    <p class="cap" data-i18n="registry.cap">Every model this host's recognised AI servers report — ollama's on-disk inventory (size, params, quant) plus what every other server (vLLM, llama.cpp, …) is currently serving, grouped by provider. A <b>Loaded</b> badge marks models resident in VRAM this moment. Read-only.</p>
   </div>
-  <div id="modelsbody"></div>
-  <p class="cap" data-i18n-html="models.section_cap">One panel per model <b>server</b>: its VRAM timeline (shared by the models it hosts) plus each model's own peak &amp; average. <b>Runs</b> counts contiguous load sessions over the selected range and how many <b>spilled into system RAM</b> (didn't fully fit VRAM — the Now column shows the live VRAM + RAM split). <b>Used by</b> names the apps whose connections to the server overlapped the model's residency — approximate when several models share one server. A server is shown even while <b>Idle</b> (model unloaded / between requests), so nothing vanishes when VRAM is released. Recognised: Ollama, vLLM, SGLang, llama.cpp, LocalAI, HF TGI/TEI, LoRAX, mistral.rs, Aphrodite, koboldcpp, tabbyAPI, text-generation-webui, LM Studio, xinference, OpenLLM, LiteLLM, GPUStack, Cortex/Jan, Ramalama, Nexa, Triton, Infinity, faster-whisper/Speaches, Whisper ASR webservice/WhisperX, Wyoming (HA voice), OpenedAI-Speech, Stable Diffusion (A1111/Forge/SD.Next), InvokeAI, ComfyUI.</p>
+
+  <div class="at-view" id="ai-model-operations" data-ai-model-panel="operations" hidden>
+    <div class="card">
+      <div class="card-h at-card-h">
+        <h2>⚙ Model operations</h2>
+        <span class="ch-meta">Persistent queue · measured capacity · maintenance locks</span>
+        <span class="ch-space"></span><span class="badge info" id="agentteam-operations-status">not loaded</span>
+        <button class="btn" id="agentteam-operations-refresh" type="button">↻ Refresh</button>
+      </div>
+      <div class="ins warn at-policy"><div class="ic">◇</div><div><div class="t">Guarded infrastructure changes</div><div class="d">Actions are queued and auditable. Active AgentTeam sessions block unsafe unloads; maintenance locks fail closed.</div></div></div>
+      <div id="agentteam-operations-body"><div class="muted">Open Operations to read the persistent queue and capacity evidence.</div></div>
+    </div>
+  </div>
+
+  <div class="at-view" id="ai-model-library" data-ai-model-panel="library" hidden>
+    <div class="card" id="registry-card" hidden>
+      <div class="card-h">
+        <h2 data-i18n="registry.title">📦 Installed models</h2>
+        <span class="ch-meta" id="registry-summary"></span>
+        <span class="ch-space"></span>
+        <input type="text" id="registry-filter" class="field" autocomplete="off" spellcheck="false"
+               style="width:180px;font-size:12px;padding:5px 8px"
+               placeholder="Filter by model or provider…">
+        <label class="muted" style="display:flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap"
+               title="Show every host's inventory instead of just the selected one">
+          <input type="checkbox" id="registry-allhosts"><span data-i18n="registry.allhosts">All hosts</span></label>
+        <button class="btn" id="registry-refresh" type="button"
+                data-i18n="registry.refresh" title="Refresh registry">↻ Refresh</button>
+      </div>
+      <div id="registry-body"></div>
+      <p class="cap" data-i18n="registry.cap">Every model this host's recognised AI servers report — ollama's on-disk inventory (size, params, quant) plus what every other server (vLLM, llama.cpp, …) is currently serving, grouped by provider. A <b>Loaded</b> badge marks models resident in VRAM this moment. Read-only.</p>
+    </div>
+    <div id="modelsbody"></div>
+    <p class="cap" data-i18n-html="models.section_cap">One panel per model <b>server</b>: its VRAM timeline (shared by the models it hosts) plus each model's own peak &amp; average. <b>Runs</b> counts contiguous load sessions over the selected range and how many <b>spilled into system RAM</b> (didn't fully fit VRAM — the Now column shows the live VRAM + RAM split). <b>Used by</b> names the apps whose connections to the server overlapped the model's residency — approximate when several models share one server. A server is shown even while <b>Idle</b> (model unloaded / between requests), so nothing vanishes when VRAM is released. Recognised: Ollama, vLLM, SGLang, llama.cpp, LocalAI, HF TGI/TEI, LoRAX, mistral.rs, Aphrodite, koboldcpp, tabbyAPI, text-generation-webui, LM Studio, xinference, OpenLLM, LiteLLM, GPUStack, Cortex/Jan, Ramalama, Nexa, Triton, Infinity, faster-whisper/Speaches, Whisper ASR webservice/WhisperX, Wyoming (HA voice), OpenedAI-Speech, Stable Diffusion (A1111/Forge/SD.Next), InvokeAI, ComfyUI.</p>
+  </div>
 </section>
 
 <!-- ───────── Experiments / Runs ───────── -->
@@ -3372,7 +3439,7 @@ function showTab(id){
   if(id==='network')  renderNetwork();
   if(id==='security') renderSecurity();
   if(id==='services') renderServicesTab();
-  if(id==='models'){ _wireRegistry(); loadRegistry(); loadAgentTeamModels(true); }   // inventory + AgentTeam exact-profile operations
+  if(id==='models'){ wireAiModelNav(); showAiModelView(AT_VIEW,true); }   // visible subsection only: overview, advisor, operations or library
   // LLM Benchmark Lab lives in a later <script> block — on a deep link/reload
   // straight into #benchmarks this runs before that block has parsed, so guard
   // the call (the Lab block self-renders when it loads; see its static wiring).
@@ -4673,13 +4740,36 @@ function _wireRegistry(){
 // for exact runtime readiness, active sessions, task routes and guarded actions.
 let AT_MODELS=null, AT_MODELS_BUSY=false;
 let AT_SELECTED=localStorage.getItem('hl_agentteam_model')||'';
+let AT_VIEW=localStorage.getItem('hl_ai_model_view')||'overview',AT_NAV_WIRED=false;
+let AT_RECOMMENDATIONS=null,AT_RECOMMENDATIONS_BUSY=false;
+let AT_ADVISOR_SCOPE=localStorage.getItem('hl_agentteam_advisor_scope')||'ready';
+let AT_OPERATIONS=null,AT_OPERATIONS_BUSY=false,AT_CAPACITY={},AT_MAINTENANCE={};
+const AT_EXPANDED=new Set();
 const AT_TASKS={architecture:'Architecture',coding:'Coding',testing:'Testing',security:'Security',analysis:'Analysis',review:'Review','integration-fix':'Integration fix','conflict-resolution':'Conflict resolution'};
+const AT_TASK_DESCRIPTIONS={architecture:'System design and technical decisions',coding:'Implementation and bounded changes',testing:'Test creation and verification',security:'Threat review and security checks',analysis:'Investigation and structured reasoning',review:'Independent code review','integration-fix':'Repair failed integrations','conflict-resolution':'Resolve bounded Git conflicts'};
+const AT_VIEWS=new Set(['overview','advisor','operations','library']);
+function wireAiModelNav(){
+  if(AT_NAV_WIRED)return;AT_NAV_WIRED=true;
+  document.querySelectorAll('[data-ai-model-view]').forEach(btn=>btn.onclick=()=>showAiModelView(btn.dataset.aiModelView,true));
+  const advisorRefresh=document.getElementById('agentteam-advisor-refresh');if(advisorRefresh)advisorRefresh.onclick=()=>loadAgentTeamRecommendations(true);
+  const operationsRefresh=document.getElementById('agentteam-operations-refresh');if(operationsRefresh)operationsRefresh.onclick=()=>loadAgentTeamOperations(true);
+  document.querySelectorAll('[data-at-scope]').forEach(btn=>btn.onclick=()=>{AT_ADVISOR_SCOPE=btn.dataset.atScope;localStorage.setItem('hl_agentteam_advisor_scope',AT_ADVISOR_SCOPE);renderAgentTeamAdvisor();});
+}
+function showAiModelView(view,force){
+  AT_VIEW=AT_VIEWS.has(view)?view:'overview';localStorage.setItem('hl_ai_model_view',AT_VIEW);
+  document.querySelectorAll('[data-ai-model-panel]').forEach(panel=>panel.hidden=panel.dataset.aiModelPanel!==AT_VIEW);
+  document.querySelectorAll('[data-ai-model-view]').forEach(btn=>{const on=btn.dataset.aiModelView===AT_VIEW;btn.classList.toggle('on',on);btn.setAttribute('aria-current',on?'page':'false');});
+  if(AT_VIEW==='overview')loadAgentTeamModels(!!force);
+  if(AT_VIEW==='advisor')loadAgentTeamRecommendations(!!force);
+  if(AT_VIEW==='operations')loadAgentTeamOperations(!!force);
+  if(AT_VIEW==='library'){_wireRegistry();loadRegistry();renderModels();}
+}
 function atBytes(v){if(v==null)return 'unknown';const u=['B','KB','MB','GB','TB'];let n=+v,i=0;while(n>=1024&&i<u.length-1){n/=1024;i++;}return (n>=10||i===0?n.toFixed(0):n.toFixed(1))+' '+u[i];}
 function atRate(v){return v==null?'unknown':(+v).toFixed(1)+' tok/s';}
 function atDuration(v){return v==null?'unknown':v>=1000?(v/1000).toFixed(2)+' s':Math.round(v)+' ms';}
 function atPercent(used,total){return used==null||total==null||total<=0?null:Math.max(0,Math.min(100,used/total*100));}
 function atState(m){if(m.serving&&m.serving.busy)return 'BUSY';if(m.serving&&m.serving.loaded)return 'LOADED';if(m.ready)return 'READY';return 'OFFLINE';}
-function atBadge(state){const s=(state||'unknown').toUpperCase(),cl=['READY','LOADED','COMPLETED','OK'].includes(s)?'ok':['BUSY','RUNNING'].includes(s)?'warn':['OFFLINE','FAILED','ERROR','UNAVAILABLE'].includes(s)?'crit':'info';return `<span class="badge ${cl}">${esc(s.replaceAll('_',' '))}</span>`;}
+function atBadge(state){const s=(state||'unknown').toUpperCase(),cl=['READY','LOADED','COMPLETED','OK','MEASURED_FIT'].includes(s)?'ok':['BUSY','RUNNING','QUEUED','CANCELLING','BLOCKED','DISPUTED','STALE','MEASURED_OFFLOAD','BLOCKED_ACTIVE_SESSION'].includes(s)?'warn':['OFFLINE','FAILED','ERROR','UNAVAILABLE','RUNTIME_UNAVAILABLE','CANCELLED'].includes(s)?'crit':'info';return `<span class="badge ${cl}">${esc(s.replaceAll('_',' '))}</span>`;}
 function atKpi(label,value,detail){return `<div class="kpi"><div class="v">${esc(String(value))}</div><div class="l">${esc(label)}</div><div class="s">${esc(detail)}</div></div>`;}
 function atResource(label,value,detail){const w=value==null?0:value;return `<div class="gpu-chip at-resource"><div class="v">${value==null?'—':Math.round(value)+'%'}</div><div class="l">${esc(label)}</div><div class="at-meter"><i style="width:${w}%"></i></div><small>${esc(detail)}</small></div>`;}
 function atKv(label,value){return `<div class="at-kv"><div class="k">${esc(label)}</div><div class="vv">${esc(String(value))}</div></div>`;}
@@ -4690,6 +4780,7 @@ function renderAgentTeamModels(){
   if(!host||!status)return;
   if(!AT_MODELS){status.className='badge info';status.textContent='connecting';host.innerHTML='<div class="muted">Reading AgentTeam on the host loopback…</div>';return;}
   if(!AT_MODELS.available){status.className='badge crit';status.textContent='unavailable';host.innerHTML=`<div class="at-error"><b>AgentTeam model control is unavailable</b><div style="margin-top:4px">${esc(AT_MODELS.reason||'No live response.')}</div></div>`;return;}
+  atExpandedRemember(host);
   const controlsReady=AT_MODELS.controlAvailable&&AT_MODELS.controls_enabled;
   status.className='badge '+(controlsReady?'ok':'warn');status.textContent=controlsReady?'connected · controls ready':'connected · read-only';
   const locals=(AT_MODELS.models||[]).filter(m=>m.billingMode==='local');
@@ -4724,11 +4815,12 @@ function renderAgentTeamModels(){
     return `<tr><td><b>${esc(AT_TASKS[r.taskType]||r.taskType)}</b></td><td><select data-at-route="${esc(r.taskType)}" ${!controlsReady?'disabled':''}>${opts}</select></td><td><span class="badge ok">no substitution</span></td></tr>`;
   }).join('');
   const act=AT_MODELS.activity||{},activity=(title,items,render)=>`<div><h3>${esc(title)} · ${items.length}</h3>${items.length?items.slice(0,6).map(render).join(''):'<div class="muted">None now</div>'}</div>`;
-  const routingSummary=`<details class="at-section"><summary><span>Agent task routing</span><span class="pill">${(AT_MODELS.routes||[]).length} exact routes</span></summary><div style="overflow-x:auto"><table><thead><tr><th>Work type</th><th>Exact runtime profile</th><th>Policy</th></tr></thead><tbody>${routeRows}</tbody></table></div><p class="cap">Routes accept only enabled, READY profiles with paid API fallback disabled. The fallback profile remains <code>null</code>.</p></details>`;
-  const activitySummary=`<details class="at-section"><summary><span>Recent AgentTeam activity</span><span class="pill">${(act.sessions||[]).length} sessions · ${(act.requests||[]).length} requests · ${(act.events||[]).length} events</span></summary><div class="at-activity">${activity('Agent sessions',act.sessions||[],x=>`<div class="at-event"><b>${esc(x.role+' · '+x.profileId)}</b><small>${esc(x.taskId||x.featureId||x.id)}</small></div>`)}${activity('Router requests',act.requests||[],x=>`<div class="at-event"><b>${esc(x.modelId+' · '+x.status)}</b><small>${atDuration(x.latencyMs)}</small></div>`)}${activity('Runtime events',act.events||[],x=>`<div class="at-event"><b>${esc(x.type)}</b><small>${esc(x.message)}</small></div>`)}</div></details>`;
+  const routingSummary=`<details class="at-section" data-at-expand="overview:routing"><summary><span>Agent task routing</span><span class="pill">${(AT_MODELS.routes||[]).length} exact routes</span></summary><div style="overflow-x:auto"><table><thead><tr><th>Work type</th><th>Exact runtime profile</th><th>Policy</th></tr></thead><tbody>${routeRows}</tbody></table></div><p class="cap">Routes accept only enabled, READY profiles with paid API fallback disabled. The fallback profile remains <code>null</code>.</p></details>`;
+  const activitySummary=`<details class="at-section" data-at-expand="overview:activity"><summary><span>Recent AgentTeam activity</span><span class="pill">${(act.sessions||[]).length} sessions · ${(act.requests||[]).length} requests · ${(act.events||[]).length} events</span></summary><div class="at-activity">${activity('Agent sessions',act.sessions||[],x=>`<div class="at-event"><b>${esc(x.role+' · '+x.profileId)}</b><small>${esc(x.taskId||x.featureId||x.id)}</small></div>`)}${activity('Router requests',act.requests||[],x=>`<div class="at-event"><b>${esc(x.modelId+' · '+x.status)}</b><small>${atDuration(x.latencyMs)}</small></div>`)}${activity('Runtime events',act.events||[],x=>`<div class="at-event"><b>${esc(x.type)}</b><small>${esc(x.message)}</small></div>`)}</div></details>`;
   host.innerHTML=`<div class="at-summary">${atKpi('LOCAL PROFILES',sum.localProfiles||0,'exact profiles')}${atKpi('READY',(sum.ready||0)+' / '+(sum.localProfiles||0),'available for routing')}${atKpi('LOADED',sum.loaded||0,'resident now')}${atKpi('BUSY',sum.busy||0,(sum.queuedRequests||0)+' queued')}${atKpi('OFFLINE',sum.offline||0,'require attention')}</div>
     <div class="at-resources">${resources}</div><div class="at-layout"><div class="at-model-grid">${cards||'<div class="muted">No local profiles configured.</div>'}</div><aside class="at-detail">${detail}</aside></div>
     ${routingSummary}${activitySummary}`;
+  atWireExpanded(host);
   host.querySelectorAll('[data-at-profile]').forEach(el=>el.onclick=()=>{AT_SELECTED=el.dataset.atProfile;localStorage.setItem('hl_agentteam_model',AT_SELECTED);renderAgentTeamModels();});
   host.querySelectorAll('[data-at-action]').forEach(el=>el.onclick=()=>atModelAction(el.dataset.atAction));
   host.querySelectorAll('[data-at-route]').forEach(el=>el.onchange=()=>atSetRoute(el.dataset.atRoute,el.value));
@@ -4755,10 +4847,10 @@ async function atModelAction(action){
   catch(e){toast('critical',e.message||String(e));}
   finally{AT_MODELS_BUSY=false;}
 }
-async function atSetRoute(taskType,profileId){
+async function atSetRoute(taskType,profileId,confirmed){
   if(AT_MODELS_BUSY)return;
   const profile=(AT_MODELS.models||[]).find(m=>m.profileId===profileId);
-  if(!confirm(`Route ${AT_TASKS[taskType]||taskType} work to ${profile?profile.displayName:profileId}? This selects the exact runtime profile and permits no substitution.`)){renderAgentTeamModels();return;}
+  if(!confirmed&&!confirm(`Route ${AT_TASKS[taskType]||taskType} work to ${profile?profile.displayName:profileId}? This selects the exact runtime profile and permits no substitution.`)){renderAgentTeamModels();return;}
   AT_MODELS_BUSY=true;let failed=false;
   try{const r=await fetch(`/api/agentteam/routes/${encodeURIComponent(taskType)}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({profileId})});const j=await r.json();if(!r.ok)throw new Error(j.error||'AgentTeam rejected the route');AT_MODELS=atOverviewFromResponse(j);toast('ok',(AT_TASKS[taskType]||taskType)+' route updated.');renderAgentTeamModels();}
   catch(e){failed=true;toast('critical',e.message||String(e));}
@@ -4766,6 +4858,186 @@ async function atSetRoute(taskType,profileId){
   if(failed)await loadAgentTeamModels(true);
 }
 const atRefresh=document.getElementById('agentteam-model-refresh');if(atRefresh)atRefresh.onclick=()=>loadAgentTeamModels(true);
+
+// ── AgentTeam task advisor ──────────────────────────────────────────────────
+// Recommendation payloads are benchmark evidence, not a generic score. The UI
+// keeps quality, reliability and performance separate and renders no winner
+// unless AgentTeam explicitly marks the candidate rankable.
+function atObject(v){return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}
+function atPick(objects,paths){for(const o of objects){for(const p of paths){let v=o;for(const key of p){v=atObject(v)[key];}if(v!==undefined&&v!==null&&v!=='')return v;}}return null;}
+function atRecommendationList(){
+  if(!AT_RECOMMENDATIONS)return [];
+  const raw=AT_RECOMMENDATIONS.recommendations||AT_RECOMMENDATIONS.routes||AT_RECOMMENDATIONS.tasks||[];
+  return Array.isArray(raw)?raw:Object.values(atObject(raw));
+}
+function atProfileById(id){return AT_MODELS&&Array.isArray(AT_MODELS.models)?AT_MODELS.models.find(m=>m.profileId===id):null;}
+function atCandidateId(candidate,item){return atPick([candidate,item],[['profileId'],['recommendedProfileId']]);}
+function atCandidateFor(item){
+  if(!item)return null;
+  const candidate=(Array.isArray(item.candidates)?item.candidates:[]).find(entry=>entry.profileId===item.recommendedProfileId)||null;
+  if(!candidate)return null;
+  if(AT_ADVISOR_SCOPE==='local'&&candidate.runtimeKind!=='local')return null;
+  if(AT_ADVISOR_SCOPE==='subscription'&&candidate.runtimeKind!=='frontier')return null;
+  return candidate;
+}
+function atEvidenceState(item,candidate){
+  if(!item||!candidate)return 'NOT_TESTED';
+  return {READY:'READY',INSUFFICIENT_EVIDENCE:'NOT_TESTED',DISPUTED:'DISPUTED',STALE:'STALE'}[item.status]||'NOT_TESTED';
+}
+function atPct(v){if(v==null||!Number.isFinite(+v))return '—';const n=+v;return n.toFixed(n%1?1:0)+'%';}
+function atQuality(item,candidate){const v=atObject(candidate.evidence).officialScore;return {value:atPct(v),detail:v==null?'No rankable score':'official quality'};}
+function atReliability(item,candidate){const evidence=atObject(candidate.evidence),v=evidence.passRate,n=evidence.sampleCount;return {value:atPct(v),detail:n==null?'pass rate unavailable':'pass rate · n='+n};}
+function atPerformance(item,candidate){
+  const performance=atObject(candidate.performance),status=String(performance.status||'NOT_TESTED').toUpperCase();
+  const speed=atPick([performance],[['medianGenerationTokensPerSecond'],['tokensPerSecond']]);
+  if(status==='READY'&&speed!=null&&Number.isFinite(+speed))return {value:(+speed).toFixed(1)+' tok/s',detail:'serving · '+status,status,reason:performance.reason||''};
+  const wall=atObject(candidate.evidence).medianDurationMs;
+  return {value:wall==null?'—':atDuration(+wall),detail:wall==null?status:(status+' · task median'),status,reason:performance.reason||''};
+}
+function atCurrentRoute(taskType){const route=AT_MODELS&&Array.isArray(AT_MODELS.routes)?AT_MODELS.routes.find(r=>r.taskType===taskType):null;return route||{};}
+function atExpandedRemember(host){if(!host)return;host.querySelectorAll('details[data-at-expand]').forEach(el=>{if(el.open)AT_EXPANDED.add(el.dataset.atExpand);else AT_EXPANDED.delete(el.dataset.atExpand);});}
+function atWireExpanded(host){if(!host)return;host.querySelectorAll('details[data-at-expand]').forEach(el=>{el.open=AT_EXPANDED.has(el.dataset.atExpand);el.ontoggle=()=>{if(el.open)AT_EXPANDED.add(el.dataset.atExpand);else AT_EXPANDED.delete(el.dataset.atExpand);};});}
+function atOpenBenchmarkEvidence(profileId,campaignId,trialId){
+  showTab('benchmarks');
+  const filter=document.getElementById('bench-results-filter');if(filter){filter.value=profileId||campaignId||trialId||'';filter.dispatchEvent(new Event('input',{bubbles:true}));}
+  if(typeof renderBenchmarks==='function')renderBenchmarks(true);
+}
+async function atApplyRecommendation(taskType,profileId,label,state){
+  if(state!=='READY')return;
+  const message=`Apply the evidence-backed ${AT_TASKS[taskType]||taskType} recommendation: ${label}?\n\nThis updates only the exact AgentTeam route. No fallback or model substitution is added.`;
+  if(!confirm(message))return;
+  await atSetRoute(taskType,profileId,true);
+  await loadAgentTeamRecommendations(true);
+}
+function renderAgentTeamAdvisor(){
+  const host=document.getElementById('agentteam-advisor-body'),status=document.getElementById('agentteam-advisor-status');if(!host||!status)return;
+  document.querySelectorAll('[data-at-scope]').forEach(btn=>btn.classList.toggle('on',btn.dataset.atScope===AT_ADVISOR_SCOPE));
+  if(!AT_RECOMMENDATIONS){status.className='badge info';status.textContent='not loaded';host.innerHTML='<div class="muted">Reading benchmark recommendations from AgentTeam…</div>';return;}
+  if(!AT_RECOMMENDATIONS.available){status.className='badge warn';status.textContent='unavailable';host.innerHTML=`<div class="at-error"><b>Advisor endpoint is not available yet</b><div style="margin-top:4px">${esc(AT_RECOMMENDATIONS.reason||'AgentTeam has not exposed recommendation evidence.')}</div></div>`;return;}
+  atExpandedRemember(host);
+  const all=atRecommendationList(),byTask={};all.forEach(item=>{const task=item.taskType||item.caseKind||item.task;if(AT_TASKS[task])byTask[task]=item;});
+  let rankable=0,notTested=0,attention=0;
+  const cards=Object.keys(AT_TASKS).map(taskType=>{
+    const item=byTask[taskType]||null,candidate=atCandidateFor(item),state=atEvidenceState(item,candidate),route=atCurrentRoute(taskType);
+    const profileId=candidate?atCandidateId(candidate,item):null;
+    const isRankable=state==='READY'&&item&&item.status==='READY'&&profileId===item.recommendedProfileId;
+    if(isRankable)rankable++;if(state==='NOT_TESTED')notTested++;if(['DISPUTED','STALE','UNAVAILABLE'].includes(state))attention++;
+    const quality=atQuality(item||{},candidate||{}),reliability=atReliability(item||{},candidate||{}),performance=atPerformance(item||{},candidate||{});
+    const evidence=atObject(candidate&&candidate.evidence),campaignIds=Array.isArray(evidence.campaignIds)?evidence.campaignIds:[],trialIds=Array.isArray(evidence.trialIds)?evidence.trialIds:[];
+    const campaignId=campaignIds[0]||AT_RECOMMENDATIONS.campaignId,trialId=trialIds[0]||null;
+    const suite=evidence.suiteVersionId||AT_RECOMMENDATIONS.suiteVersionId,mode=evidence.mode||AT_RECOMMENDATIONS.mode;
+    const cohort=[evidence.hardwareFingerprint,evidence.harnessFingerprint].filter(Boolean).join(' · ');
+    const reason=item&&item.reason||(state==='NOT_TESTED'?'No rankable evidence exists for this scope.':'Recommendation is backed by comparable campaign evidence.');
+    const recommendedName=candidate&&candidate.displayName||item&&item.recommendedDisplayName||'No recommendation',currentName=item&&item.currentDisplayName||route.displayName||(atProfileById(route.profileId)||{}).displayName||item&&item.currentProfileId||route.profileId||'Not routed';
+    const currentProfileId=item&&item.currentProfileId||route.profileId||null;
+    const apply=isRankable&&profileId&&profileId!==route.profileId&&AT_MODELS&&AT_MODELS.controls_enabled?`<button class="btn" type="button" data-at-apply="${esc(taskType)}" data-at-profile-id="${esc(profileId)}" data-at-label="${esc(recommendedName)}">Recommend + apply</button>`:'';
+    const evidenceKey='advisor:'+taskType;
+    return `<article class="at-route-card" data-at-advisor-state="${esc(state)}"><div class="at-route-h"><div><h3>${esc(AT_TASKS[taskType])}</h3><small>${esc(AT_TASK_DESCRIPTIONS[taskType])}</small></div>${atBadge(state)}</div>
+      ${isRankable?`<span class="at-bestfor">Best for ${esc(AT_TASKS[taskType])}</span>`:''}
+      <div class="at-route-models"><div class="at-route-model"><span>Current route</span><b>${esc(currentName)}</b><code>${esc(currentProfileId||'not routed')}</code></div><span class="at-route-arrow" aria-hidden="true">→</span><div class="at-route-model"><span>Recommended</span><b>${esc(recommendedName)}</b><code>${esc(profileId||state.toLowerCase().replaceAll('_',' '))}</code></div></div>
+      <div class="at-score-grid"><div class="at-score"><span>QUALITY</span><b>${esc(quality.value)}</b><small>${esc(quality.detail)}</small></div><div class="at-score"><span>RELIABILITY</span><b>${esc(reliability.value)}</b><small>${esc(reliability.detail)}</small></div><div class="at-score"><span>PERFORMANCE</span><b>${esc(performance.value)}</b><small>${esc(performance.detail)}</small></div></div>
+      <p class="at-route-reason">${esc(reason)}</p><details class="at-evidence" data-at-expand="${evidenceKey}"><summary>Evidence and exact links</summary><dl><dt>Suite</dt><dd>${esc(suite||'Not available')}</dd><dt>Mode</dt><dd>${esc(mode||'Not available')}</dd><dt>Cohort</dt><dd>${esc(cohort||'Not available')}</dd><dt>Official quality</dt><dd>${esc(atPct(evidence.officialScore))}</dd><dt>Deterministic</dt><dd>${esc(atPct(evidence.deterministicScore))}</dd><dt>Blind judges</dt><dd>${esc(atPct(evidence.judgeScore))}</dd><dt>Runtime snapshot</dt><dd><code>${esc(evidence.runtimeSnapshotHash||'Not available')}</code></dd><dt>Performance</dt><dd>${esc(performance.status||'NOT TESTED')}${performance.reason?' · '+esc(performance.reason):''}</dd><dt>Campaigns</dt><dd><code>${esc(campaignIds.length?campaignIds.join(' · '):(campaignId||'Not available'))}</code></dd><dt>Trials</dt><dd><code>${esc(trialIds.length?trialIds.join(' · '):'Not available')}</code></dd></dl><div class="at-evidence-actions">${apply}${profileId?`<button class="btn" type="button" data-at-benchmark-profile="${esc(profileId)}" data-at-campaign="${esc(campaignId||'')}" data-at-trial="${esc(trialId||'')}">Open benchmark evidence</button>`:''}</div></details></article>`;
+  }).join('');
+  const generated=AT_RECOMMENDATIONS.generatedAt?new Date(AT_RECOMMENDATIONS.generatedAt).toLocaleString():'time unavailable';
+  const method=atObject(AT_RECOMMENDATIONS.methodology);
+  host.innerHTML=`<div class="at-advisor-summary">${atKpi('TASK ROUTES',Object.keys(AT_TASKS).length,'always shown')}${atKpi('RANKABLE',rankable,'safe recommendations')}${atKpi('NOT TESTED',notTested,'needs campaign evidence')}${atKpi('REVIEW',attention,'disputed, stale or unavailable')}</div><div class="at-advisor-grid">${cards}</div><p class="cap" style="margin-top:10px">Generated ${esc(generated)}. ${esc(method.cohortSafety||'Recommendations never combine different suites, modes, hardware or harness cohorts.')} Performance is reported separately and does not alter quality rank.</p>`;
+  status.className='badge '+(attention?'warn':'ok');status.textContent=attention?attention+' need review':'evidence ready';
+  atWireExpanded(host);
+  host.querySelectorAll('[data-at-apply]').forEach(btn=>btn.onclick=()=>atApplyRecommendation(btn.dataset.atApply,btn.dataset.atProfileId,btn.dataset.atLabel,'READY'));
+  host.querySelectorAll('[data-at-benchmark-profile]').forEach(btn=>btn.onclick=()=>atOpenBenchmarkEvidence(btn.dataset.atBenchmarkProfile,btn.dataset.atCampaign,btn.dataset.atTrial));
+}
+async function loadAgentTeamRecommendations(force){
+  const panel=document.getElementById('ai-model-advisor');
+  if(AT_RECOMMENDATIONS_BUSY||(!force&&panel&&panel.contains(document.activeElement)))return;
+  AT_RECOMMENDATIONS_BUSY=true;
+  try{if(!AT_MODELS||!AT_MODELS.available){const modelsResponse=await fetch('/api/agentteam/models');AT_MODELS=await modelsResponse.json();}const r=await fetch('/api/agentteam/recommendations?mode=controlled');const j=await r.json();AT_RECOMMENDATIONS=j;renderAgentTeamAdvisor();}
+  catch(e){AT_RECOMMENDATIONS={available:false,reason:'Could not read recommendations: '+e};renderAgentTeamAdvisor();}
+  finally{AT_RECOMMENDATIONS_BUSY=false;}
+}
+
+// ── Persistent model operations and measured capacity ───────────────────────
+const AT_CAPACITY_STATES=['MEASURED_FIT','MEASURED_OFFLOAD','NOT_MEASURED','BLOCKED_ACTIVE_SESSION','RUNTIME_UNAVAILABLE'];
+function atOperationList(){if(!AT_OPERATIONS)return [];const raw=AT_OPERATIONS.operations||AT_OPERATIONS.items||[];return Array.isArray(raw)?raw:[];}
+function atCapacityState(capacity){
+  if(!capacity||capacity.available===false)return 'UNAVAILABLE';
+  let state=String(capacity.state||capacity.capacityState||capacity.status||'UNAVAILABLE').toUpperCase();
+  return AT_CAPACITY_STATES.includes(state)?state:'RUNTIME_UNAVAILABLE';
+}
+function atOperationState(operation){return String(operation.state||operation.status||'UNKNOWN').toUpperCase();}
+function atOperationId(operation){return operation.id||operation.operationId||'unknown-operation';}
+function atOperationProfile(operation){return operation.runtimeProfileId||operation.profileId||'unknown-profile';}
+function atOperationAge(value){if(!value)return 'time unavailable';const date=new Date(value);if(Number.isNaN(date.getTime()))return 'time unavailable';const seconds=Math.max(0,Math.round((Date.now()-date.getTime())/1000));return seconds<60?seconds+'s ago':seconds<3600?Math.floor(seconds/60)+'m ago':date.toLocaleString();}
+function atControlReady(){return !!(AT_MODELS&&AT_MODELS.controlAvailable&&AT_MODELS.controls_enabled);}
+function atOperationProfiles(){return AT_MODELS&&Array.isArray(AT_MODELS.models)?AT_MODELS.models.filter(model=>model.billingMode==='local'):[];}
+function atMaintenanceGroups(){return ['managed','light','vllm'];}
+function atActiveSessionBlockers(){const activity=AT_MODELS&&AT_MODELS.activity||{};return (activity.sessions||[]).filter(session=>['CREATING','READY','RUNNING'].includes(String(session.status||'').toUpperCase()));}
+function atCapacityCard(model){
+  const capacity=AT_CAPACITY[model.profileId]||null,state=atCapacityState(capacity),c=atObject(capacity&&capacity.capacity||capacity);
+  const reason=capacity&&capacity.available===false?capacity.reason:atPick([c],[['reason'],['details'],['blockingReason']]);
+  const required=atPick([c],[['requiredBytes'],['requiredDeviceMemoryBytes']]),available=atPick([c],[['availableBytes'],['availableDeviceMemoryBytes']]),reclaimable=atPick([c],[['reclaimableBytes']]);
+  return `<article class="at-capacity-card"><header><div><h4>${esc(model.displayName)}</h4><code>${esc(model.profileId)}</code></div>${atBadge(state)}</header><p>${esc(reason||({MEASURED_FIT:'Measured resources fit without eviction.',MEASURED_OFFLOAD:'Measured fit requires an idle model offload.',NOT_MEASURED:'No measured capacity evidence is available.',BLOCKED_ACTIVE_SESSION:'Active sessions prevent safe capacity recovery.',RUNTIME_UNAVAILABLE:'The serving runtime is unavailable.'}[state]))}</p><dl><dt>Required</dt><dd>${atBytes(required)}</dd><dt>Available</dt><dd>${atBytes(available)}</dd><dt>Reclaimable</dt><dd>${atBytes(reclaimable)}</dd><dt>Context</dt><dd>${esc(String(c.context||((model.serving||{}).context)||'unknown'))}</dd></dl></article>`;
+}
+function renderAgentTeamOperations(){
+  const host=document.getElementById('agentteam-operations-body'),status=document.getElementById('agentteam-operations-status');if(!host||!status)return;
+  if(!AT_OPERATIONS){status.className='badge info';status.textContent='not loaded';host.innerHTML='<div class="muted">Reading the persistent operation queue…</div>';return;}
+  if(!AT_OPERATIONS.available){status.className='badge warn';status.textContent='unavailable';host.innerHTML=`<div class="at-error"><b>Operations endpoint is not available yet</b><div style="margin-top:4px">${esc(AT_OPERATIONS.reason||'AgentTeam has not exposed persistent operations.')}</div></div>`;return;}
+  atExpandedRemember(host);
+  const operations=atOperationList(),profiles=atOperationProfiles(),controls=atControlReady(),groups=atMaintenanceGroups(),blockers=atActiveSessionBlockers();
+  const queued=operations.filter(op=>atOperationState(op)==='QUEUED').length,running=operations.filter(op=>atOperationState(op)==='RUNNING').length,blocked=operations.filter(op=>atOperationState(op)==='BLOCKED').length;
+  const profileOptions=profiles.map(model=>`<option value="${esc(model.profileId)}">${esc(model.displayName+' · '+model.profileId)}</option>`).join('');
+  const queueForm=`<form class="at-op-form" id="at-operation-form"><label>Exact runtime profile<select id="at-operation-profile" ${!controls||!profiles.length?'disabled':''}>${profileOptions||'<option>No local profiles</option>'}</select></label><div class="at-form-row"><label>Action<select id="at-operation-action" ${!controls?'disabled':''}><option value="warm">Warm model</option><option value="unload">Unload model</option><option value="verify">Verify artifact</option><option value="set_context">Set context</option><option value="remove_artifact">Remove artifact</option></select></label><label>Context<input id="at-operation-context" type="number" min="1" max="1048576" value="65536" disabled></label></div><label>Typed confirmation<input id="at-operation-confirmation" autocomplete="off" spellcheck="false" placeholder="Required only for artifact removal" disabled></label><p class="cap">A submitted action enters AgentTeam's persistent queue. It is never executed through HomeLab's database or a direct model-router token.</p><button class="btn" type="submit" ${!controls||!profiles.length?'disabled':''}>Queue exact operation</button></form>`;
+  const queue=operations.length?operations.map(operation=>{
+    const id=atOperationId(operation),state=atOperationState(operation),profileId=atOperationProfile(operation),action=operation.action||'unknown',cancel=['QUEUED','RUNNING','BLOCKED'].includes(state)&&controls;
+    const key='operation:'+id;
+    return `<details class="at-op" data-at-expand="${esc(key)}"><summary>${atBadge(state)}<div><b>${esc(String(action).replaceAll('_',' '))} · ${esc(profileId)}</b><code>${esc(id)}</code></div><span class="at-op-time">${esc(atOperationAge(operation.updatedAt||operation.createdAt))}</span></summary><div class="at-op-detail"><div><span>Requested</span><b>${esc(operation.createdAt||'unknown')}</b></div><div><span>Started</span><b>${esc(operation.startedAt||'not started')}</b></div><div><span>Context</span><b>${esc(String(operation.context||'default'))}</b></div><div><span>Progress</span><b>${esc(String(operation.progressPercent==null?'unknown':operation.progressPercent+'%'))}</b></div><div class="at-op-wide"><span>Reason / blocker</span><b>${esc(operation.blockedReason||operation.reason||operation.message||'None reported')}</b></div>${cancel?`<div class="at-op-wide"><button class="btn" type="button" data-at-cancel-operation="${esc(id)}">Cancel operation</button></div>`:''}</div></details>`;
+  }).join(''):'<div class="at-advisor-empty">No persistent model operations have been recorded.</div>';
+  const maintenance=groups.length?groups.map(group=>{const raw=AT_MAINTENANCE[group],m=atObject(raw&&raw.maintenance||raw),available=raw&&raw.available!==false,locked=available&&m.locked===true;return `<article class="at-maint"><div><b>${esc(group)}</b><small>${available?esc(m.reason||'No maintenance lock reason'):'State unavailable'} · ${locked?'new operations are blocked':'operations allowed'}</small></div><button class="btn" type="button" data-at-maint-group="${esc(group)}" data-at-maint-locked="${locked?'1':'0'}" ${!controls||!available?'disabled':''}>${locked?'Unlock':'Lock for maintenance'}</button></article>`;}).join(''):'<div class="muted">No runtime groups were reported.</div>';
+  const blockerRows=blockers.length?`<div class="at-blockers">${blockers.map(session=>`<div class="at-blocker"><span><b>${esc(session.role||'Agent')}</b> · ${esc(session.profileId||session.modelId||'unknown profile')}</span><code>${esc(session.taskId||session.featureId||session.id)}</code></div>`).join('')}</div>`:'<div class="muted">No active AgentTeam sessions block model changes.</div>';
+  host.innerHTML=`<div class="at-ops-summary">${atKpi('QUEUED',queued,'persistent requests')}${atKpi('RUNNING',running,'executing now')}${atKpi('BLOCKED',blocked,'fail-closed')}${atKpi('ACTIVE SESSIONS',blockers.length,'protected from unload')}</div><div class="at-ops-layout"><div class="at-ops-panel"><h3>Queue an operation</h3>${queueForm}<h3 style="margin-top:14px">Maintenance locks <span class="pill">${groups.length} groups</span></h3><div class="at-maint-grid">${maintenance}</div><h3 style="margin-top:14px">Active-session blockers</h3>${blockerRows}</div><div class="at-ops-panel"><h3>Persistent queue <span class="pill">${operations.length} operations</span></h3><div class="at-op-list">${queue}</div></div></div><div class="at-ops-panel" style="margin-top:12px"><h3>Measured model capacity <span class="pill">five fail-closed states</span></h3><div class="at-capacity-legend">${AT_CAPACITY_STATES.map(atBadge).join('')}</div><div class="at-capacity-grid">${profiles.map(atCapacityCard).join('')||'<div class="muted">No local profiles are available for capacity checks.</div>'}</div></div>`;
+  status.className='badge '+(blocked?'warn':running?'info':'ok');status.textContent=running?running+' running':blocked?blocked+' blocked':'queue ready';
+  atWireExpanded(host);
+  const form=document.getElementById('at-operation-form'),action=document.getElementById('at-operation-action'),context=document.getElementById('at-operation-context'),confirmation=document.getElementById('at-operation-confirmation');
+  const sync=()=>{const value=action&&action.value;if(context)context.disabled=value!=='set_context';if(confirmation){confirmation.disabled=value!=='remove_artifact';const profile=document.getElementById('at-operation-profile'),model=profile&&atProfileById(profile.value);confirmation.placeholder=value==='remove_artifact'?'Type REMOVE '+(model&&model.modelId||'model-id'):'Required only for artifact removal';}};
+  if(action)action.onchange=sync;const profileSelect=document.getElementById('at-operation-profile');if(profileSelect)profileSelect.onchange=sync;sync();
+  if(form)form.onsubmit=event=>{event.preventDefault();atQueueOperation();};
+  host.querySelectorAll('[data-at-cancel-operation]').forEach(btn=>btn.onclick=()=>atCancelOperation(btn.dataset.atCancelOperation));
+  host.querySelectorAll('[data-at-maint-group]').forEach(btn=>btn.onclick=()=>atSetMaintenance(btn.dataset.atMaintGroup,btn.dataset.atMaintLocked!=='1'));
+}
+async function atQueueOperation(){
+  if(AT_OPERATIONS_BUSY||!atControlReady())return;
+  const profile=document.getElementById('at-operation-profile'),action=document.getElementById('at-operation-action'),context=document.getElementById('at-operation-context'),confirmation=document.getElementById('at-operation-confirmation');
+  if(!profile||!action)return;const requestId=window.crypto&&typeof window.crypto.randomUUID==='function'?window.crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);const payload={idempotencyKey:'homelab-'+requestId,runtimeProfileId:profile.value,action:action.value};
+  if(action.value==='set_context'){payload.context=Number(context&&context.value);if(!Number.isInteger(payload.context)||payload.context<1||payload.context>1048576){toast('critical','Context must be a positive integer.');return;}}
+  if(action.value==='remove_artifact'){const model=atProfileById(profile.value),expected='REMOVE '+(model&&model.modelId||'');if(!model||!model.modelId||!confirmation||confirmation.value!==expected){toast('critical','Type '+expected+' exactly before removal.');return;}payload.confirmation=confirmation.value;}
+  if(!confirm(`Queue ${action.value.replaceAll('_',' ')} for ${profile.value}? AgentTeam will re-check maintenance, active sessions and capacity before execution.`))return;
+  AT_OPERATIONS_BUSY=true;try{const r=await fetch('/api/agentteam/operations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const j=await r.json();if(!r.ok)throw new Error(j.error||'AgentTeam rejected the operation');toast('ok','Operation queued with persistent AgentTeam state.');}
+  catch(e){toast('critical',e.message||String(e));}finally{AT_OPERATIONS_BUSY=false;}await loadAgentTeamOperations(true);
+}
+async function atCancelOperation(operationId){
+  if(AT_OPERATIONS_BUSY||!atControlReady())return;const reason=prompt('Why should this operation be cancelled?');if(!reason||!reason.trim())return;
+  AT_OPERATIONS_BUSY=true;try{const r=await fetch(`/api/agentteam/operations/${encodeURIComponent(operationId)}/cancel`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason:reason.trim()})});const j=await r.json();if(!r.ok)throw new Error(j.error||'AgentTeam rejected cancellation');toast('ok','Cancellation requested.');}
+  catch(e){toast('critical',e.message||String(e));}finally{AT_OPERATIONS_BUSY=false;}await loadAgentTeamOperations(true);
+}
+async function atSetMaintenance(group,locked){
+  if(AT_OPERATIONS_BUSY||!atControlReady())return;const reason=prompt((locked?'Lock ':'Unlock ')+group+' — record the reason:');if(!reason||!reason.trim())return;
+  if(!confirm(`${locked?'Lock':'Unlock'} ${group}? AgentTeam will persist this maintenance decision.`))return;
+  AT_OPERATIONS_BUSY=true;try{const r=await fetch(`/api/agentteam/maintenance/${encodeURIComponent(group)}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({locked,reason:reason.trim()})});const j=await r.json();if(!r.ok)throw new Error(j.error||'AgentTeam rejected maintenance change');toast('ok',group+' maintenance lock updated.');}
+  catch(e){toast('critical',e.message||String(e));}finally{AT_OPERATIONS_BUSY=false;}await loadAgentTeamOperations(true);
+}
+async function loadAgentTeamOperations(force){
+  const panel=document.getElementById('ai-model-operations');if(AT_OPERATIONS_BUSY||(!force&&panel&&panel.contains(document.activeElement)))return;AT_OPERATIONS_BUSY=true;
+  try{
+    if(!AT_MODELS||!AT_MODELS.available){const modelsResponse=await fetch('/api/agentteam/models');AT_MODELS=await modelsResponse.json();}
+    const response=await fetch('/api/agentteam/operations?limit=100'),operations=await response.json();AT_OPERATIONS=operations;
+    if(operations.available){
+      const profiles=atOperationProfiles(),groups=atMaintenanceGroups();
+      const capacities=await Promise.all(profiles.map(async model=>{try{const r=await fetch('/api/agentteam/capacity?profileId='+encodeURIComponent(model.profileId));return [model.profileId,await r.json()];}catch(e){return [model.profileId,{available:false,reason:String(e)}];}}));AT_CAPACITY=Object.fromEntries(capacities);
+      const locks=await Promise.all(groups.map(async group=>{try{const r=await fetch('/api/agentteam/maintenance/'+encodeURIComponent(group));return [group,await r.json()];}catch(e){return [group,{available:false,reason:String(e)}];}}));AT_MAINTENANCE=Object.fromEntries(locks);
+    }
+    renderAgentTeamOperations();
+  }catch(e){AT_OPERATIONS={available:false,reason:'Could not read operations: '+e};renderAgentTeamOperations();}
+  finally{AT_OPERATIONS_BUSY=false;}
+}
 
 // ── AI Models: expandable rows + per-model VRAM timeline ──────────────────────
 // Joins three existing sources (no new API): n.models (loaded now), D.model_summary
@@ -5078,15 +5350,16 @@ function renderHealth(){
     }
   }
 
-  // Hide GPU-specific tabs when the hub has no GPU, so a GPU-less box doesn't show
-  // empty "0% VRAM" panels. (GPU is hub-local; remotes keep their own scope.)
+  // Hide only GPU telemetry when the hub has no GPU. AI Models remains useful
+  // for frontier profiles, recommendations, operations, and explicit unavailable
+  // evidence even when this host has no local accelerator.
   const gpuPresent = !!(HH.now && HH.now.gpu && HH.now.gpu.available);
-  ['gpu','models'].forEach(id=>document.querySelectorAll(`[data-t="${id}"]`)
-    .forEach(el=>{ el.style.display = gpuPresent ? '' : 'none'; }));
+  document.querySelectorAll('[data-t="gpu"]')
+    .forEach(el=>{ el.style.display = gpuPresent ? '' : 'none'; });
   // If we landed on a GPU-only tab (persisted hl_tab / #gpu) on a GPU-less host,
   // its nav button is now hidden but the section still shows zeroed panels —
   // redirect to Overview so the user isn't stranded on a dead tab.
-  if(!gpuPresent && (TAB==='gpu' || TAB==='models')) showTab('overview');
+  if(!gpuPresent && TAB==='gpu') showTab('overview');
 
   // Overview status cards used to live here too — same guard as #insights.
   const ovEl = document.getElementById('ovcards');
@@ -9746,20 +10019,28 @@ scheduleHistory();
 // regular cadence. Failures are silent: the 15s /api/data poll still rules.
 let AI_NOW_BUSY=false;
 setInterval(async()=>{
-  // document.hidden: a backgrounded tab must not keep re-probing ollama.
-  if(TAB!=='models' || CURRENT_HOST!=='local' || AI_NOW_BUSY || !D || document.hidden || !document.getElementById('auto').checked) return;
+  // document.hidden: a backgrounded tab must not keep re-probing any runtime.
+  // Only the visible AI Models subsection polls; hidden Advisor/Operations/
+  // Library panels make no requests and therefore cannot steal focus or reset
+  // an expanded evidence row.
+  if(TAB!=='models' || CURRENT_HOST!=='local' || AI_NOW_BUSY || document.hidden || !document.getElementById('auto').checked) return;
   AI_NOW_BUSY=true;
   try{
-    const j=await(await fetch('/api/ai/now')).json();
-    if(j&&Array.isArray(j.models)){
-      D.now.models=j.models;
-      if(j.model_meta) D.now.model_meta=j.model_meta;
-      if(j.serving)    D.now.serving=j.serving;
-      if(j.callers)    D.now.callers=j.callers;
-      renderModels();
+    if(AT_VIEW==='library'&&D){
+      const j=await(await fetch('/api/ai/now')).json();
+      if(j&&Array.isArray(j.models)){
+        D.now.models=j.models;
+        if(j.model_meta) D.now.model_meta=j.model_meta;
+        if(j.serving)    D.now.serving=j.serving;
+        if(j.callers)    D.now.callers=j.callers;
+        renderModels();
+      }
     }
-  }catch(e){}
-  finally{AI_NOW_BUSY=false;await loadAgentTeamModels(false);}
+    if(AT_VIEW==='overview')await loadAgentTeamModels(false);
+    if(AT_VIEW==='advisor')await loadAgentTeamRecommendations(false);
+    if(AT_VIEW==='operations')await loadAgentTeamOperations(false);
+  }catch(e){console.error('AI Models subsection refresh failed',e);}
+  finally{AI_NOW_BUSY=false;}
 },5000);
 // Treemaps lay out in pixels, so re-render them on resize (debounced).
 let _tmRz; window.addEventListener('resize',()=>{ clearTimeout(_tmRz); _tmRz=setTimeout(()=>{
