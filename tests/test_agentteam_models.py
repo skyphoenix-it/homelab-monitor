@@ -121,6 +121,25 @@ class TestAgentTeamModels(unittest.TestCase):
             "reason": "AgentTeam endpoint is unavailable",
         })
 
+    def test_campaign_and_trial_evidence_are_strict_read_only_proxies(self):
+        with patch.object(agentteam, "_agentteam_request",
+                          return_value=(200, {"campaign": {"id": "BCAMP-1"}})) as upstream:
+            campaign = self.client.get("/api/agentteam/campaigns/BCAMP-1")
+        self.assertEqual(campaign.status_code, 200)
+        upstream.assert_called_once_with("GET", "/api/benchmarks/campaigns/BCAMP-1")
+
+        with patch.object(agentteam, "_agentteam_request",
+                          return_value=(200, {"trial": {"id": "BTRIAL-1"}})) as upstream:
+            trial = self.client.get("/api/agentteam/trials/BTRIAL-1")
+        self.assertEqual(trial.status_code, 200)
+        upstream.assert_called_once_with("GET", "/api/benchmarks/trials/BTRIAL-1")
+
+        for path in ("/api/agentteam/campaigns/bad%3Bid",
+                     "/api/agentteam/trials/bad%3Bid",
+                     "/api/agentteam/campaigns/BCAMP-1?extra=1"):
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path).status_code, 400)
+
     def test_operation_list_query_is_bounded(self):
         with patch.object(agentteam, "_agentteam_request",
                           return_value=(200, {"operations": []})) as upstream:

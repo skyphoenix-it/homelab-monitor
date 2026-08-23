@@ -17,7 +17,7 @@ class TestAgentTeamDashboard(unittest.TestCase):
         self.assertIn("AgentTeam · exact runtime profiles", self.html)
         self.assertIn("Exact-profile control", self.html)
         self.assertIn("loadAgentTeamModels(true)", self.html)
-        self.assertIn("/api/agentteam/models/", self.html)
+        self.assertIn("/api/agentteam/operations", self.html)
         self.assertIn("/api/agentteam/routes/", self.html)
 
     def test_models_tab_has_native_sub_navigation(self):
@@ -50,19 +50,57 @@ class TestAgentTeamDashboard(unittest.TestCase):
         self.assertIn("Performance is reported separately and does not alter quality rank", self.html)
         self.assertIn("Recommendations never combine different suites, modes, hardware or harness cohorts", self.html)
         self.assertIn("atSetRoute(taskType,profileId,true)", self.html)
-        self.assertIn("Open benchmark evidence", self.html)
+        self.assertIn("candidates.find(candidate=>candidate.runtimeKind==='local')", self.html)
+        self.assertIn("candidates.find(candidate=>candidate.runtimeKind==='frontier')", self.html)
+        self.assertIn("data-at-evidence-kind=\"campaign\"", self.html)
+        self.assertIn("data-at-evidence-kind=\"trial\"", self.html)
+        self.assertIn("performanceEvidence.capturedAt", self.html)
+        self.assertIn("performanceEvidence.timingSource", self.html)
+        self.assertNotIn("data-at-benchmark-profile", self.html)
 
     def test_operations_use_persistent_agentteam_contract(self):
         self.assertIn("/api/agentteam/operations?limit=100", self.html)
         self.assertIn("/api/agentteam/capacity?profileId=", self.html)
         self.assertIn("/api/agentteam/maintenance/", self.html)
-        self.assertIn("idempotencyKey:'homelab-'", self.html)
+        self.assertIn("function atIdempotencyKey()", self.html)
         self.assertIn("AT_CAPACITY_STATES=['MEASURED_FIT','MEASURED_OFFLOAD','NOT_MEASURED','BLOCKED_ACTIVE_SESSION','RUNTIME_UNAVAILABLE']", self.html)
         self.assertIn("window.crypto.randomUUID", self.html)
         self.assertIn("model&&model.modelId", self.html)
         self.assertIn("Persistent queue", self.html)
         self.assertIn("Maintenance locks", self.html)
         self.assertIn("Active-session blockers", self.html)
+        self.assertIn("evidence.deviceMemoryBytes", self.html)
+        self.assertIn("evidence.ramBytes", self.html)
+        self.assertIn("evidence.offloadedBytes", self.html)
+        self.assertNotIn("<dt>Required</dt>", self.html)
+        self.assertIn("j.accepted===false", self.html)
+        self.assertIn("['QUEUED','RUNNING','CANCELLING']", self.html)
+        self.assertIn("operation.failureReason||operation.blockedReason", self.html)
+        self.assertIn("data-at-capacity-benchmark", self.html)
+        self.assertIn("measurementRequest", self.html)
+        self.assertIn("function atCapacityAttestationForModel(capacity,model)", self.html)
+        self.assertIn("AgentTeam returned capacity for a different exact profile or model.", self.html)
+
+    def test_exact_capacity_measurement_is_prefilled_but_never_auto_started(self):
+        self.assertIn('id="bench-agentteam-binding"', self.html)
+        self.assertIn("function atCapacityAttestation(capacity)", self.html)
+        self.assertIn("function benchAgentTeamPayload(target,models)", self.html)
+        self.assertIn("payload.agentteam_bindings=attestation.bindings", self.html)
+        self.assertIn("Nothing starts until you press Run benchmark", self.html)
+        start = self.html.index("async function atPrefillCapacityBenchmark(profileId)")
+        end = self.html.index("\n}", start) + 2
+        prefill = self.html[start:end]
+        self.assertIn("showTab('benchmarks')", prefill)
+        self.assertNotIn("startBench", prefill)
+
+    def test_overview_actions_use_persistent_queue_and_true_evidence_proxy(self):
+        start = self.html.index("async function atModelAction(action)")
+        end = self.html.index("async function atSetRoute", start)
+        action = self.html[start:end]
+        self.assertIn("fetch('/api/agentteam/operations'", action)
+        self.assertNotIn("/api/agentteam/models/", action)
+        self.assertIn("kind==='campaign'?'campaigns':'trials'", self.html)
+        self.assertIn("fetch(`/api/agentteam/${kind==='campaign'?'campaigns':'trials'}/${encodeURIComponent(id)}`)", self.html)
 
     def test_only_visible_models_subsection_polls(self):
         self.assertIn("if(AT_VIEW==='overview')await loadAgentTeamModels(false)", self.html)

@@ -729,8 +729,10 @@ th{font-size:10px;text-transform:uppercase;letter-spacing:.05em}
 .at-ops-layout{display:grid;grid-template-columns:minmax(270px,.7fr) minmax(0,1.3fr);gap:12px;align-items:start}.at-ops-panel{min-width:0;padding:12px;border:1px solid var(--bd);border-radius:9px;background:var(--inset)}.at-ops-panel>h3{display:flex;align-items:center;gap:8px;margin:0 0 9px;font-size:12px}.at-ops-panel>h3 .pill{margin-left:auto;font-weight:400}
 .at-op-form{display:grid;gap:9px}.at-op-form label,.at-maint-form label{display:grid;gap:4px;color:var(--mut);font-size:10px}.at-op-form select,.at-op-form input,.at-maint-form input{width:100%;min-width:0}.at-op-form .at-form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.at-op-form .cap{margin:0}.at-op-form .btn{width:100%}
 .at-capacity-legend{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}.at-capacity-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:7px}.at-capacity-card{min-width:0;display:grid;gap:6px;padding:9px;border:1px solid var(--bd);border-radius:7px;background:var(--card)}.at-capacity-card header{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}.at-capacity-card h4,.at-capacity-card code{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.at-capacity-card h4{margin:0;font-size:11px}.at-capacity-card code{color:var(--mut);font-size:9px}.at-capacity-card p{margin:0;color:var(--mut);font-size:10px;line-height:1.4}.at-capacity-card dl{display:grid;grid-template-columns:1fr auto;gap:3px 7px;margin:0;font-size:9px}.at-capacity-card dt{color:var(--mut)}.at-capacity-card dd{margin:0;text-align:right}
+.at-capacity-action{width:100%;margin-top:2px;font-size:10px}.at-capacity-action:disabled{cursor:not-allowed;opacity:.55}
 .at-op-list{display:grid;gap:7px}.at-op{min-width:0;border:1px solid var(--bd);border-radius:8px;background:var(--card)}.at-op>summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px;cursor:pointer;list-style:none}.at-op>summary::-webkit-details-marker{display:none}.at-op>summary>div{min-width:0}.at-op>summary b,.at-op>summary code{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.at-op>summary b{font-size:11px}.at-op>summary code{margin-top:2px;color:var(--mut);font-size:9px}.at-op-time{color:var(--mut);font-size:9px;white-space:nowrap}.at-op-detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:9px;border-top:1px solid var(--bd);font-size:10px}.at-op-detail>div{min-width:0}.at-op-detail span{display:block;color:var(--mut);font-size:9px;text-transform:uppercase}.at-op-detail b,.at-op-detail code{display:block;margin-top:2px;overflow-wrap:anywhere}.at-op-detail .at-op-wide{grid-column:1/-1}.at-op-detail .btn{width:max-content;margin-top:3px;font-size:10px}
 .at-maint-grid{display:grid;gap:7px}.at-maint{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px;border:1px solid var(--bd);border-radius:7px;background:var(--card)}.at-maint>div{min-width:0}.at-maint b,.at-maint small{display:block}.at-maint b{font-size:11px}.at-maint small{margin-top:2px;color:var(--mut);font-size:9px}.at-maint .btn{font-size:10px}.at-blockers{display:grid;gap:5px;margin-top:9px}.at-blocker{display:flex;justify-content:space-between;gap:8px;padding:7px;border-left:2px solid var(--warn);background:var(--warnbg);font-size:10px}.at-blocker span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.at-blocker code{color:var(--mut);font-size:9px}
+.at-inline-evidence{display:grid;gap:10px;margin-top:12px;padding:12px;border:1px solid var(--info);border-radius:9px;background:var(--inset)}.at-inline-evidence>header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:start;gap:8px}.at-inline-evidence h3{margin:2px 0;font-size:13px}.at-inline-evidence header code{display:block;color:var(--mut);font-size:10px}.at-inline-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px}.at-inline-meta>div{min-width:0;padding:7px;border:1px solid var(--bd);border-radius:6px;background:var(--card)}.at-inline-meta span,.at-inline-meta b{display:block}.at-inline-meta span{color:var(--mut);font-size:9px;text-transform:uppercase}.at-inline-meta b{overflow-wrap:anywhere;margin-top:3px;font-size:10px}.at-inline-evidence pre{max-height:340px;overflow:auto;margin:8px 0 0;padding:9px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--tx);font:10px/1.45 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:980px){.at-ops-layout{grid-template-columns:1fr}.at-advisor-summary,.at-ops-summary{grid-template-columns:1fr 1fr}.at-subnav{grid-template-columns:1fr 1fr}}
 @media(max-width:680px){.at-subnav{display:flex;overflow-x:auto}.at-subnav button{flex:0 0 145px}.at-subnav button span{white-space:normal}.at-advisor-toolbar{align-items:stretch;flex-direction:column}.at-route-models{grid-template-columns:1fr}.at-route-arrow{text-align:center;transform:rotate(90deg)}.at-score-grid{grid-template-columns:1fr}.at-advisor-summary,.at-ops-summary{grid-template-columns:1fr 1fr}.at-ops-panel{padding:10px}.at-op-form .at-form-row{grid-template-columns:1fr}.at-op>summary{grid-template-columns:auto minmax(0,1fr)}.at-op-time{grid-column:2}.at-op-detail{grid-template-columns:1fr}.at-op-detail .at-op-wide{grid-column:auto}.at-maint{grid-template-columns:1fr}.at-maint .btn{width:100%}}
 @media(max-width:390px){.at-advisor-grid,.at-capacity-grid{grid-template-columns:1fr}.at-advisor-summary,.at-ops-summary{grid-template-columns:1fr}.at-subnav button{flex-basis:132px}}
@@ -2026,6 +2028,7 @@ body.mc-customizing .mc-board .mc-widget{ border-radius:12px }
           </select>
         </div>
         <div id="bench-gpu-fixed" class="bench-cap-note" hidden>GPU placement is controlled by this target's runtime and is recorded, not changed, by the benchmark.</div>
+        <div id="bench-agentteam-binding" class="bench-attestation" hidden></div>
         <div class="bench-run-row">
           <button class="btn-mini bench-primary" id="bench-run" type="button" disabled>▶ Run benchmark</button>
           <button class="btn-mini danger" id="bench-cancel" type="button" hidden>■ Cancel</button>
@@ -4744,6 +4747,7 @@ let AT_VIEW=localStorage.getItem('hl_ai_model_view')||'overview',AT_NAV_WIRED=fa
 let AT_RECOMMENDATIONS=null,AT_RECOMMENDATIONS_BUSY=false;
 let AT_ADVISOR_SCOPE=localStorage.getItem('hl_agentteam_advisor_scope')||'ready';
 let AT_OPERATIONS=null,AT_OPERATIONS_BUSY=false,AT_CAPACITY={},AT_MAINTENANCE={};
+let AT_EVIDENCE=null,AT_EVIDENCE_BUSY=false;
 const AT_EXPANDED=new Set();
 const AT_TASKS={architecture:'Architecture',coding:'Coding',testing:'Testing',security:'Security',analysis:'Analysis',review:'Review','integration-fix':'Integration fix','conflict-resolution':'Conflict resolution'};
 const AT_TASK_DESCRIPTIONS={architecture:'System design and technical decisions',coding:'Implementation and bounded changes',testing:'Test creation and verification',security:'Threat review and security checks',analysis:'Investigation and structured reasoning',review:'Independent code review','integration-fix':'Repair failed integrations','conflict-resolution':'Resolve bounded Git conflicts'};
@@ -4837,15 +4841,16 @@ async function loadAgentTeamModels(force){
 }
 async function atModelAction(action){
   const m=atSelectedModel();if(!m||AT_MODELS_BUSY)return;
-  const payload={action};
+  const payload={idempotencyKey:atIdempotencyKey(),runtimeProfileId:m.profileId,action};
   if(action==='set_context'){const el=document.getElementById('at-context-select');payload.context=Number(el&&el.value);}
   if(action==='remove_artifact'){const el=document.getElementById('at-remove-confirm');payload.confirmation=el&&el.value;}
   const label={warm:'Warm',unload:'Unload',verify:'Verify',set_context:'Change context for',remove_artifact:'Permanently remove the artifact for'}[action]||action;
   if(!confirm(`${label} ${m.displayName}?${action==='remove_artifact'?' This cannot be undone.':''}`))return;
   AT_MODELS_BUSY=true;
-  try{const r=await fetch(`/api/agentteam/models/${encodeURIComponent(m.profileId)}/actions`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||'AgentTeam rejected the operation');AT_MODELS=atOverviewFromResponse(j);toast('ok',j.message||'Model operation completed.');renderAgentTeamModels();}
+  try{const r=await fetch('/api/agentteam/operations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const j=await r.json();if(!r.ok)throw new Error(j.error||'AgentTeam rejected the operation');const operation=atObject(j.operation),blocked=j.accepted===false||operation.state==='BLOCKED';toast(blocked?'critical':'ok',blocked?(operation.failureReason||'AgentTeam blocked the operation safely.'):'Operation accepted into the persistent AgentTeam queue.');}
   catch(e){toast('critical',e.message||String(e));}
   finally{AT_MODELS_BUSY=false;}
+  await loadAgentTeamModels(true);
 }
 async function atSetRoute(taskType,profileId,confirmed){
   if(AT_MODELS_BUSY)return;
@@ -4874,15 +4879,18 @@ function atProfileById(id){return AT_MODELS&&Array.isArray(AT_MODELS.models)?AT_
 function atCandidateId(candidate,item){return atPick([candidate,item],[['profileId'],['recommendedProfileId']]);}
 function atCandidateFor(item){
   if(!item)return null;
-  const candidate=(Array.isArray(item.candidates)?item.candidates:[]).find(entry=>entry.profileId===item.recommendedProfileId)||null;
-  if(!candidate)return null;
-  if(AT_ADVISOR_SCOPE==='local'&&candidate.runtimeKind!=='local')return null;
-  if(AT_ADVISOR_SCOPE==='subscription'&&candidate.runtimeKind!=='frontier')return null;
-  return candidate;
+  const candidates=Array.isArray(item.candidates)?item.candidates:[];
+  if(AT_ADVISOR_SCOPE==='local')return candidates.find(candidate=>candidate.runtimeKind==='local')||null;
+  if(AT_ADVISOR_SCOPE==='subscription')return candidates.find(candidate=>candidate.runtimeKind==='frontier')||null;
+  return candidates.find(candidate=>candidate.profileId===item.recommendedProfileId)||candidates[0]||null;
 }
 function atEvidenceState(item,candidate){
-  if(!item||!candidate)return 'NOT_TESTED';
-  return {READY:'READY',INSUFFICIENT_EVIDENCE:'NOT_TESTED',DISPUTED:'DISPUTED',STALE:'STALE'}[item.status]||'NOT_TESTED';
+  if(!item)return 'NOT_TESTED';
+  const explicit={DISPUTED:'DISPUTED',STALE:'STALE'}[item.status];if(explicit)return explicit;
+  const current=atProfileById(item.currentProfileId);
+  if(!current||!current.ready||current.enabled===false)return 'UNAVAILABLE';
+  if(item.status==='INSUFFICIENT_EVIDENCE')return 'NOT_TESTED';
+  return item.status==='READY'&&candidate?'READY':'NOT_TESTED';
 }
 function atPct(v){if(v==null||!Number.isFinite(+v))return '—';const n=+v;return n.toFixed(n%1?1:0)+'%';}
 function atQuality(item,candidate){const v=atObject(candidate.evidence).officialScore;return {value:atPct(v),detail:v==null?'No rankable score':'official quality'};}
@@ -4897,10 +4905,30 @@ function atPerformance(item,candidate){
 function atCurrentRoute(taskType){const route=AT_MODELS&&Array.isArray(AT_MODELS.routes)?AT_MODELS.routes.find(r=>r.taskType===taskType):null;return route||{};}
 function atExpandedRemember(host){if(!host)return;host.querySelectorAll('details[data-at-expand]').forEach(el=>{if(el.open)AT_EXPANDED.add(el.dataset.atExpand);else AT_EXPANDED.delete(el.dataset.atExpand);});}
 function atWireExpanded(host){if(!host)return;host.querySelectorAll('details[data-at-expand]').forEach(el=>{el.open=AT_EXPANDED.has(el.dataset.atExpand);el.ontoggle=()=>{if(el.open)AT_EXPANDED.add(el.dataset.atExpand);else AT_EXPANDED.delete(el.dataset.atExpand);};});}
-function atOpenBenchmarkEvidence(profileId,campaignId,trialId){
-  showTab('benchmarks');
-  const filter=document.getElementById('bench-results-filter');if(filter){filter.value=profileId||campaignId||trialId||'';filter.dispatchEvent(new Event('input',{bubbles:true}));}
-  if(typeof renderBenchmarks==='function')renderBenchmarks(true);
+function atEvidencePanel(){
+  if(AT_EVIDENCE_BUSY)return '<section class="at-inline-evidence"><div class="muted">Reading exact AgentTeam evidence…</div></section>';
+  if(!AT_EVIDENCE)return '';
+  const data=AT_EVIDENCE.data||{};
+  if(data.available===false)return `<section class="at-inline-evidence"><header><h3>Evidence unavailable</h3><button class="btn" type="button" data-at-close-evidence>Close</button></header><div class="at-error">${esc(data.reason||'AgentTeam evidence endpoint is unavailable.')}</div></section>`;
+  const record=atObject(AT_EVIDENCE.kind==='campaign'?data.campaign:data.trial),summary=atObject(data.summary),status=record.status||'UNKNOWN';
+  const title=AT_EVIDENCE.kind==='campaign'?(record.name||'Benchmark campaign'):(record.caseName||'Benchmark trial');
+  const metadata=AT_EVIDENCE.kind==='campaign'
+    ?[['Suite',record.suiteVersionId],['Profiles',Array.isArray(record.profileIds)?record.profileIds.join(' · '):null],['Modes',Array.isArray(record.modes)?record.modes.join(' · '):null],['Progress',summary.total==null?null:(summary.completed+' / '+summary.total)],['Passed',summary.passed],['Failed',summary.failed],['Disputed',summary.disputed]]
+    :[['Profile',record.profileId],['Case',record.caseName],['Kind',record.caseKind],['Mode',record.mode],['Official score',record.officialScore],['Deterministic score',record.deterministicScore],['Duration',record.durationMs==null?null:atDuration(record.durationMs)]];
+  return `<section class="at-inline-evidence" aria-live="polite"><header><div><span class="muted">AGENTTEAM ${esc(AT_EVIDENCE.kind.toUpperCase())} EVIDENCE</span><h3>${esc(title)}</h3><code>${esc(AT_EVIDENCE.id)}</code></div>${atBadge(status)}<button class="btn" type="button" data-at-close-evidence>Close</button></header><div class="at-inline-meta">${metadata.map(([label,value])=>`<div><span>${esc(label)}</span><b>${esc(value==null?'Not available':String(value))}</b></div>`).join('')}</div><details class="at-evidence" data-at-expand="inline:${esc(AT_EVIDENCE.kind)}:${esc(AT_EVIDENCE.id)}"><summary>Persisted evidence payload</summary><pre>${esc(JSON.stringify(data,null,2).slice(0,20000))}</pre></details></section>`;
+}
+function atWireEvidence(host){
+  host.querySelectorAll('[data-at-evidence-kind]').forEach(btn=>btn.onclick=()=>loadAgentTeamEvidence(btn.dataset.atEvidenceKind,btn.dataset.atEvidenceId));
+  host.querySelectorAll('[data-at-capacity-benchmark]').forEach(btn=>btn.onclick=()=>atPrefillCapacityBenchmark(btn.dataset.atCapacityBenchmark));
+  host.querySelectorAll('[data-at-close-evidence]').forEach(btn=>btn.onclick=()=>{AT_EVIDENCE=null;if(AT_VIEW==='advisor')renderAgentTeamAdvisor();if(AT_VIEW==='operations')renderAgentTeamOperations();});
+}
+async function loadAgentTeamEvidence(kind,id){
+  if(AT_EVIDENCE_BUSY||!['campaign','trial'].includes(kind)||!id)return;AT_EVIDENCE_BUSY=true;AT_EVIDENCE={kind,id,data:null};
+  if(AT_VIEW==='advisor')renderAgentTeamAdvisor();if(AT_VIEW==='operations')renderAgentTeamOperations();
+  try{const r=await fetch(`/api/agentteam/${kind==='campaign'?'campaigns':'trials'}/${encodeURIComponent(id)}`),data=await r.json();AT_EVIDENCE={kind,id,data};}
+  catch(e){AT_EVIDENCE={kind,id,data:{available:false,reason:'Could not read AgentTeam evidence: '+e}};}
+  finally{AT_EVIDENCE_BUSY=false;}
+  if(AT_VIEW==='advisor')renderAgentTeamAdvisor();if(AT_VIEW==='operations')renderAgentTeamOperations();
 }
 async function atApplyRecommendation(taskType,profileId,label,state){
   if(state!=='READY')return;
@@ -4920,9 +4948,9 @@ function renderAgentTeamAdvisor(){
   const cards=Object.keys(AT_TASKS).map(taskType=>{
     const item=byTask[taskType]||null,candidate=atCandidateFor(item),state=atEvidenceState(item,candidate),route=atCurrentRoute(taskType);
     const profileId=candidate?atCandidateId(candidate,item):null;
-    const isRankable=state==='READY'&&item&&item.status==='READY'&&profileId===item.recommendedProfileId;
+    const isRankable=state==='READY'&&item&&item.status==='READY'&&candidate!==null;
     if(isRankable)rankable++;if(state==='NOT_TESTED')notTested++;if(['DISPUTED','STALE','UNAVAILABLE'].includes(state))attention++;
-    const quality=atQuality(item||{},candidate||{}),reliability=atReliability(item||{},candidate||{}),performance=atPerformance(item||{},candidate||{});
+    const quality=atQuality(item||{},candidate||{}),reliability=atReliability(item||{},candidate||{}),performance=atPerformance(item||{},candidate||{}),performanceEvidence=atObject(candidate&&candidate.performance);
     const evidence=atObject(candidate&&candidate.evidence),campaignIds=Array.isArray(evidence.campaignIds)?evidence.campaignIds:[],trialIds=Array.isArray(evidence.trialIds)?evidence.trialIds:[];
     const campaignId=campaignIds[0]||AT_RECOMMENDATIONS.campaignId,trialId=trialIds[0]||null;
     const suite=evidence.suiteVersionId||AT_RECOMMENDATIONS.suiteVersionId,mode=evidence.mode||AT_RECOMMENDATIONS.mode;
@@ -4936,15 +4964,15 @@ function renderAgentTeamAdvisor(){
       ${isRankable?`<span class="at-bestfor">Best for ${esc(AT_TASKS[taskType])}</span>`:''}
       <div class="at-route-models"><div class="at-route-model"><span>Current route</span><b>${esc(currentName)}</b><code>${esc(currentProfileId||'not routed')}</code></div><span class="at-route-arrow" aria-hidden="true">→</span><div class="at-route-model"><span>Recommended</span><b>${esc(recommendedName)}</b><code>${esc(profileId||state.toLowerCase().replaceAll('_',' '))}</code></div></div>
       <div class="at-score-grid"><div class="at-score"><span>QUALITY</span><b>${esc(quality.value)}</b><small>${esc(quality.detail)}</small></div><div class="at-score"><span>RELIABILITY</span><b>${esc(reliability.value)}</b><small>${esc(reliability.detail)}</small></div><div class="at-score"><span>PERFORMANCE</span><b>${esc(performance.value)}</b><small>${esc(performance.detail)}</small></div></div>
-      <p class="at-route-reason">${esc(reason)}</p><details class="at-evidence" data-at-expand="${evidenceKey}"><summary>Evidence and exact links</summary><dl><dt>Suite</dt><dd>${esc(suite||'Not available')}</dd><dt>Mode</dt><dd>${esc(mode||'Not available')}</dd><dt>Cohort</dt><dd>${esc(cohort||'Not available')}</dd><dt>Official quality</dt><dd>${esc(atPct(evidence.officialScore))}</dd><dt>Deterministic</dt><dd>${esc(atPct(evidence.deterministicScore))}</dd><dt>Blind judges</dt><dd>${esc(atPct(evidence.judgeScore))}</dd><dt>Runtime snapshot</dt><dd><code>${esc(evidence.runtimeSnapshotHash||'Not available')}</code></dd><dt>Performance</dt><dd>${esc(performance.status||'NOT TESTED')}${performance.reason?' · '+esc(performance.reason):''}</dd><dt>Campaigns</dt><dd><code>${esc(campaignIds.length?campaignIds.join(' · '):(campaignId||'Not available'))}</code></dd><dt>Trials</dt><dd><code>${esc(trialIds.length?trialIds.join(' · '):'Not available')}</code></dd></dl><div class="at-evidence-actions">${apply}${profileId?`<button class="btn" type="button" data-at-benchmark-profile="${esc(profileId)}" data-at-campaign="${esc(campaignId||'')}" data-at-trial="${esc(trialId||'')}">Open benchmark evidence</button>`:''}</div></details></article>`;
+      <p class="at-route-reason">${esc(reason)}</p><details class="at-evidence" data-at-expand="${evidenceKey}"><summary>Evidence and exact links</summary><dl><dt>Suite</dt><dd>${esc(suite||'Not available')}</dd><dt>Mode</dt><dd>${esc(mode||'Not available')}</dd><dt>Cohort</dt><dd>${esc(cohort||'Not available')}</dd><dt>Official quality</dt><dd>${esc(atPct(evidence.officialScore))}</dd><dt>Deterministic</dt><dd>${esc(atPct(evidence.deterministicScore))}</dd><dt>Blind judges</dt><dd>${esc(atPct(evidence.judgeScore))}</dd><dt>Runtime snapshot</dt><dd><code>${esc(evidence.runtimeSnapshotHash||'Not available')}</code></dd><dt>Performance</dt><dd>${esc(performance.status||'NOT TESTED')}${performance.reason?' · '+esc(performance.reason):''}</dd><dt>Performance captured</dt><dd>${esc(performanceEvidence.capturedAt||'Not available')}</dd><dt>Performance run</dt><dd><code>${esc(performanceEvidence.runId||'Not available')}</code></dd><dt>Runtime / timing</dt><dd>${esc([performanceEvidence.runtimeVersion,performanceEvidence.timingSource].filter(Boolean).join(' · ')||'Not available')}</dd><dt>Campaigns</dt><dd><code>${esc(campaignIds.length?campaignIds.join(' · '):(campaignId||'Not available'))}</code></dd><dt>Trials</dt><dd><code>${esc(trialIds.length?trialIds.join(' · '):'Not available')}</code></dd></dl><div class="at-evidence-actions">${apply}${campaignIds.map(id=>`<button class="btn" type="button" data-at-evidence-kind="campaign" data-at-evidence-id="${esc(id)}">Campaign ${esc(id)}</button>`).join('')}${trialIds.map(id=>`<button class="btn" type="button" data-at-evidence-kind="trial" data-at-evidence-id="${esc(id)}">Trial ${esc(id)}</button>`).join('')}</div></details></article>`;
   }).join('');
   const generated=AT_RECOMMENDATIONS.generatedAt?new Date(AT_RECOMMENDATIONS.generatedAt).toLocaleString():'time unavailable';
   const method=atObject(AT_RECOMMENDATIONS.methodology);
-  host.innerHTML=`<div class="at-advisor-summary">${atKpi('TASK ROUTES',Object.keys(AT_TASKS).length,'always shown')}${atKpi('RANKABLE',rankable,'safe recommendations')}${atKpi('NOT TESTED',notTested,'needs campaign evidence')}${atKpi('REVIEW',attention,'disputed, stale or unavailable')}</div><div class="at-advisor-grid">${cards}</div><p class="cap" style="margin-top:10px">Generated ${esc(generated)}. ${esc(method.cohortSafety||'Recommendations never combine different suites, modes, hardware or harness cohorts.')} Performance is reported separately and does not alter quality rank.</p>`;
+  host.innerHTML=`<div class="at-advisor-summary">${atKpi('TASK ROUTES',Object.keys(AT_TASKS).length,'always shown')}${atKpi('RANKABLE',rankable,'safe recommendations')}${atKpi('NOT TESTED',notTested,'needs campaign evidence')}${atKpi('REVIEW',attention,'disputed, stale or unavailable')}</div><div class="at-advisor-grid">${cards}</div>${atEvidencePanel()}<p class="cap" style="margin-top:10px">Generated ${esc(generated)}. ${esc(method.cohortSafety||'Recommendations never combine different suites, modes, hardware or harness cohorts.')} Performance is reported separately and does not alter quality rank.</p>`;
   status.className='badge '+(attention?'warn':'ok');status.textContent=attention?attention+' need review':'evidence ready';
   atWireExpanded(host);
+  atWireEvidence(host);
   host.querySelectorAll('[data-at-apply]').forEach(btn=>btn.onclick=()=>atApplyRecommendation(btn.dataset.atApply,btn.dataset.atProfileId,btn.dataset.atLabel,'READY'));
-  host.querySelectorAll('[data-at-benchmark-profile]').forEach(btn=>btn.onclick=()=>atOpenBenchmarkEvidence(btn.dataset.atBenchmarkProfile,btn.dataset.atCampaign,btn.dataset.atTrial));
 }
 async function loadAgentTeamRecommendations(force){
   const panel=document.getElementById('ai-model-advisor');
@@ -4959,7 +4987,7 @@ async function loadAgentTeamRecommendations(force){
 const AT_CAPACITY_STATES=['MEASURED_FIT','MEASURED_OFFLOAD','NOT_MEASURED','BLOCKED_ACTIVE_SESSION','RUNTIME_UNAVAILABLE'];
 function atOperationList(){if(!AT_OPERATIONS)return [];const raw=AT_OPERATIONS.operations||AT_OPERATIONS.items||[];return Array.isArray(raw)?raw:[];}
 function atCapacityState(capacity){
-  if(!capacity||capacity.available===false)return 'UNAVAILABLE';
+  if(!capacity||capacity.available===false)return 'RUNTIME_UNAVAILABLE';
   let state=String(capacity.state||capacity.capacityState||capacity.status||'UNAVAILABLE').toUpperCase();
   return AT_CAPACITY_STATES.includes(state)?state:'RUNTIME_UNAVAILABLE';
 }
@@ -4968,14 +4996,24 @@ function atOperationId(operation){return operation.id||operation.operationId||'u
 function atOperationProfile(operation){return operation.runtimeProfileId||operation.profileId||'unknown-profile';}
 function atOperationAge(value){if(!value)return 'time unavailable';const date=new Date(value);if(Number.isNaN(date.getTime()))return 'time unavailable';const seconds=Math.max(0,Math.round((Date.now()-date.getTime())/1000));return seconds<60?seconds+'s ago':seconds<3600?Math.floor(seconds/60)+'m ago':date.toLocaleString();}
 function atControlReady(){return !!(AT_MODELS&&AT_MODELS.controlAvailable&&AT_MODELS.controls_enabled);}
+function atIdempotencyKey(){const id=window.crypto&&typeof window.crypto.randomUUID==='function'?window.crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);return 'homelab-'+id;}
+function atCapacityAttestation(capacity){
+  const c=atObject(capacity),a=atObject(c.measurementRequest),profile=String(a.runtime_profile_id||''),model=String(a.model||''),target=String(a.target_id||''),hash=String(a.runtime_snapshot_hash||''),hardware=String(a.hardware_fingerprint||''),context=Number(a.context_window);
+  if(!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$/.test(profile)||!model||model.length>512||!target||target.length>64||!/^[a-f0-9]{64}$/.test(hash)||!hardware||hardware.length>512||!Number.isInteger(context)||context<1||context>4194304)return null;
+  if(c.profileId!==profile||c.modelId!==model||Number(c.context)!==context)return null;
+  return {runtimeProfileId:profile,modelId:model,targetId:target,runtimeSnapshotHash:hash,hardwareFingerprint:hardware,contextWindow:context};
+}
+function atCapacityAttestationForModel(capacity,model){
+  const c=atObject(capacity);return model&&c.profileId===model.profileId&&c.modelId===model.modelId?atCapacityAttestation(c):null;
+}
 function atOperationProfiles(){return AT_MODELS&&Array.isArray(AT_MODELS.models)?AT_MODELS.models.filter(model=>model.billingMode==='local'):[];}
 function atMaintenanceGroups(){return ['managed','light','vllm'];}
 function atActiveSessionBlockers(){const activity=AT_MODELS&&AT_MODELS.activity||{};return (activity.sessions||[]).filter(session=>['CREATING','READY','RUNNING'].includes(String(session.status||'').toUpperCase()));}
 function atCapacityCard(model){
-  const capacity=AT_CAPACITY[model.profileId]||null,state=atCapacityState(capacity),c=atObject(capacity&&capacity.capacity||capacity);
-  const reason=capacity&&capacity.available===false?capacity.reason:atPick([c],[['reason'],['details'],['blockingReason']]);
-  const required=atPick([c],[['requiredBytes'],['requiredDeviceMemoryBytes']]),available=atPick([c],[['availableBytes'],['availableDeviceMemoryBytes']]),reclaimable=atPick([c],[['reclaimableBytes']]);
-  return `<article class="at-capacity-card"><header><div><h4>${esc(model.displayName)}</h4><code>${esc(model.profileId)}</code></div>${atBadge(state)}</header><p>${esc(reason||({MEASURED_FIT:'Measured resources fit without eviction.',MEASURED_OFFLOAD:'Measured fit requires an idle model offload.',NOT_MEASURED:'No measured capacity evidence is available.',BLOCKED_ACTIVE_SESSION:'Active sessions prevent safe capacity recovery.',RUNTIME_UNAVAILABLE:'The serving runtime is unavailable.'}[state]))}</p><dl><dt>Required</dt><dd>${atBytes(required)}</dd><dt>Available</dt><dd>${atBytes(available)}</dd><dt>Reclaimable</dt><dd>${atBytes(reclaimable)}</dd><dt>Context</dt><dd>${esc(String(c.context||((model.serving||{}).context)||'unknown'))}</dd></dl></article>`;
+  const capacity=AT_CAPACITY[model.profileId]||null,state=atCapacityState(capacity),c=atObject(capacity),evidence=atObject(c.evidence);
+  const reason=capacity&&capacity.available===false?capacity.reason:(c.reason||c.blockingReason);
+  const campaignId=evidence.campaignId||null,trialId=evidence.trialId||null,attestation=atCapacityAttestationForModel(c,model);
+  return `<article class="at-capacity-card"><header><div><h4>${esc(model.displayName)}</h4><code>${esc(model.profileId)}</code></div>${atBadge(state)}</header><p>${esc(reason||({MEASURED_FIT:'Measured resources fit without eviction.',MEASURED_OFFLOAD:'Measured fit requires an idle model offload.',NOT_MEASURED:'No measured capacity evidence is available.',BLOCKED_ACTIVE_SESSION:'Active sessions prevent safe capacity recovery.',RUNTIME_UNAVAILABLE:'The serving runtime is unavailable.'}[state]))}</p><dl><dt>Measured VRAM</dt><dd>${atBytes(evidence.deviceMemoryBytes)}</dd><dt>Measured RAM</dt><dd>${atBytes(evidence.ramBytes)}</dd><dt>Offloaded</dt><dd>${atBytes(evidence.offloadedBytes)}</dd><dt>Fit</dt><dd>${evidence.fit==null?'unknown':evidence.fit?'yes':'no'}</dd><dt>Context</dt><dd>${esc(String(c.context||evidence.context||((model.serving||{}).context)||'unknown'))}</dd><dt>Measured at</dt><dd>${esc(evidence.measuredAt||'unknown')}</dd></dl><div class="at-evidence-actions">${campaignId?`<button class="btn" type="button" data-at-evidence-kind="campaign" data-at-evidence-id="${esc(campaignId)}">Campaign ${esc(campaignId)}</button>`:''}${trialId?`<button class="btn" type="button" data-at-evidence-kind="trial" data-at-evidence-id="${esc(trialId)}">Trial ${esc(trialId)}</button>`:''}</div><button class="btn at-capacity-action" type="button" data-at-capacity-benchmark="${esc(model.profileId)}" ${attestation?'':'disabled'} title="${esc(attestation?'Prepare an exact, attested HomeLab measurement. You will still press Run.':'AgentTeam has not supplied a validated exact measurement attestation.')}">${attestation?'Prepare exact measurement':'Exact attestation unavailable'}</button></article>`;
 }
 function renderAgentTeamOperations(){
   const host=document.getElementById('agentteam-operations-body'),status=document.getElementById('agentteam-operations-status');if(!host||!status)return;
@@ -4987,15 +5025,16 @@ function renderAgentTeamOperations(){
   const profileOptions=profiles.map(model=>`<option value="${esc(model.profileId)}">${esc(model.displayName+' · '+model.profileId)}</option>`).join('');
   const queueForm=`<form class="at-op-form" id="at-operation-form"><label>Exact runtime profile<select id="at-operation-profile" ${!controls||!profiles.length?'disabled':''}>${profileOptions||'<option>No local profiles</option>'}</select></label><div class="at-form-row"><label>Action<select id="at-operation-action" ${!controls?'disabled':''}><option value="warm">Warm model</option><option value="unload">Unload model</option><option value="verify">Verify artifact</option><option value="set_context">Set context</option><option value="remove_artifact">Remove artifact</option></select></label><label>Context<input id="at-operation-context" type="number" min="1" max="1048576" value="65536" disabled></label></div><label>Typed confirmation<input id="at-operation-confirmation" autocomplete="off" spellcheck="false" placeholder="Required only for artifact removal" disabled></label><p class="cap">A submitted action enters AgentTeam's persistent queue. It is never executed through HomeLab's database or a direct model-router token.</p><button class="btn" type="submit" ${!controls||!profiles.length?'disabled':''}>Queue exact operation</button></form>`;
   const queue=operations.length?operations.map(operation=>{
-    const id=atOperationId(operation),state=atOperationState(operation),profileId=atOperationProfile(operation),action=operation.action||'unknown',cancel=['QUEUED','RUNNING','BLOCKED'].includes(state)&&controls;
+    const id=atOperationId(operation),state=atOperationState(operation),profileId=atOperationProfile(operation),action=operation.action||'unknown',cancel=['QUEUED','RUNNING','CANCELLING'].includes(state)&&controls;
     const key='operation:'+id;
-    return `<details class="at-op" data-at-expand="${esc(key)}"><summary>${atBadge(state)}<div><b>${esc(String(action).replaceAll('_',' '))} · ${esc(profileId)}</b><code>${esc(id)}</code></div><span class="at-op-time">${esc(atOperationAge(operation.updatedAt||operation.createdAt))}</span></summary><div class="at-op-detail"><div><span>Requested</span><b>${esc(operation.createdAt||'unknown')}</b></div><div><span>Started</span><b>${esc(operation.startedAt||'not started')}</b></div><div><span>Context</span><b>${esc(String(operation.context||'default'))}</b></div><div><span>Progress</span><b>${esc(String(operation.progressPercent==null?'unknown':operation.progressPercent+'%'))}</b></div><div class="at-op-wide"><span>Reason / blocker</span><b>${esc(operation.blockedReason||operation.reason||operation.message||'None reported')}</b></div>${cancel?`<div class="at-op-wide"><button class="btn" type="button" data-at-cancel-operation="${esc(id)}">Cancel operation</button></div>`:''}</div></details>`;
+    return `<details class="at-op" data-at-expand="${esc(key)}"><summary>${atBadge(state)}<div><b>${esc(String(action).replaceAll('_',' '))} · ${esc(profileId)}</b><code>${esc(id)}</code></div><span class="at-op-time">${esc(atOperationAge(operation.updatedAt||operation.createdAt))}</span></summary><div class="at-op-detail"><div><span>Requested</span><b>${esc(operation.createdAt||'unknown')}</b></div><div><span>Started</span><b>${esc(operation.startedAt||'not started')}</b></div><div><span>Context</span><b>${esc(String(operation.context||'default'))}</b></div><div><span>Progress</span><b>${esc(String(operation.progressPercent==null?'unknown':operation.progressPercent+'%'))}</b></div><div class="at-op-wide"><span>Reason / blocker</span><b>${esc(operation.failureReason||operation.blockedReason||operation.reason||operation.message||'None reported')}</b></div>${cancel?`<div class="at-op-wide"><button class="btn" type="button" data-at-cancel-operation="${esc(id)}">Cancel operation</button></div>`:''}</div></details>`;
   }).join(''):'<div class="at-advisor-empty">No persistent model operations have been recorded.</div>';
   const maintenance=groups.length?groups.map(group=>{const raw=AT_MAINTENANCE[group],m=atObject(raw&&raw.maintenance||raw),available=raw&&raw.available!==false,locked=available&&m.locked===true;return `<article class="at-maint"><div><b>${esc(group)}</b><small>${available?esc(m.reason||'No maintenance lock reason'):'State unavailable'} · ${locked?'new operations are blocked':'operations allowed'}</small></div><button class="btn" type="button" data-at-maint-group="${esc(group)}" data-at-maint-locked="${locked?'1':'0'}" ${!controls||!available?'disabled':''}>${locked?'Unlock':'Lock for maintenance'}</button></article>`;}).join(''):'<div class="muted">No runtime groups were reported.</div>';
   const blockerRows=blockers.length?`<div class="at-blockers">${blockers.map(session=>`<div class="at-blocker"><span><b>${esc(session.role||'Agent')}</b> · ${esc(session.profileId||session.modelId||'unknown profile')}</span><code>${esc(session.taskId||session.featureId||session.id)}</code></div>`).join('')}</div>`:'<div class="muted">No active AgentTeam sessions block model changes.</div>';
-  host.innerHTML=`<div class="at-ops-summary">${atKpi('QUEUED',queued,'persistent requests')}${atKpi('RUNNING',running,'executing now')}${atKpi('BLOCKED',blocked,'fail-closed')}${atKpi('ACTIVE SESSIONS',blockers.length,'protected from unload')}</div><div class="at-ops-layout"><div class="at-ops-panel"><h3>Queue an operation</h3>${queueForm}<h3 style="margin-top:14px">Maintenance locks <span class="pill">${groups.length} groups</span></h3><div class="at-maint-grid">${maintenance}</div><h3 style="margin-top:14px">Active-session blockers</h3>${blockerRows}</div><div class="at-ops-panel"><h3>Persistent queue <span class="pill">${operations.length} operations</span></h3><div class="at-op-list">${queue}</div></div></div><div class="at-ops-panel" style="margin-top:12px"><h3>Measured model capacity <span class="pill">five fail-closed states</span></h3><div class="at-capacity-legend">${AT_CAPACITY_STATES.map(atBadge).join('')}</div><div class="at-capacity-grid">${profiles.map(atCapacityCard).join('')||'<div class="muted">No local profiles are available for capacity checks.</div>'}</div></div>`;
+  host.innerHTML=`<div class="at-ops-summary">${atKpi('QUEUED',queued,'persistent requests')}${atKpi('RUNNING',running,'executing now')}${atKpi('BLOCKED',blocked,'fail-closed')}${atKpi('ACTIVE SESSIONS',blockers.length,'protected from unload')}</div><div class="at-ops-layout"><div class="at-ops-panel"><h3>Queue an operation</h3>${queueForm}<h3 style="margin-top:14px">Maintenance locks <span class="pill">${groups.length} groups</span></h3><div class="at-maint-grid">${maintenance}</div><h3 style="margin-top:14px">Active-session blockers</h3>${blockerRows}</div><div class="at-ops-panel"><h3>Persistent queue <span class="pill">${operations.length} operations</span></h3><div class="at-op-list">${queue}</div></div></div><div class="at-ops-panel" style="margin-top:12px"><h3>Measured model capacity <span class="pill">five fail-closed states</span></h3><div class="at-capacity-legend">${AT_CAPACITY_STATES.map(atBadge).join('')}</div><div class="at-capacity-grid">${profiles.map(atCapacityCard).join('')||'<div class="muted">No local profiles are available for capacity checks.</div>'}</div></div>${atEvidencePanel()}`;
   status.className='badge '+(blocked?'warn':running?'info':'ok');status.textContent=running?running+' running':blocked?blocked+' blocked':'queue ready';
   atWireExpanded(host);
+  atWireEvidence(host);
   const form=document.getElementById('at-operation-form'),action=document.getElementById('at-operation-action'),context=document.getElementById('at-operation-context'),confirmation=document.getElementById('at-operation-confirmation');
   const sync=()=>{const value=action&&action.value;if(context)context.disabled=value!=='set_context';if(confirmation){confirmation.disabled=value!=='remove_artifact';const profile=document.getElementById('at-operation-profile'),model=profile&&atProfileById(profile.value);confirmation.placeholder=value==='remove_artifact'?'Type REMOVE '+(model&&model.modelId||'model-id'):'Required only for artifact removal';}};
   if(action)action.onchange=sync;const profileSelect=document.getElementById('at-operation-profile');if(profileSelect)profileSelect.onchange=sync;sync();
@@ -5006,11 +5045,11 @@ function renderAgentTeamOperations(){
 async function atQueueOperation(){
   if(AT_OPERATIONS_BUSY||!atControlReady())return;
   const profile=document.getElementById('at-operation-profile'),action=document.getElementById('at-operation-action'),context=document.getElementById('at-operation-context'),confirmation=document.getElementById('at-operation-confirmation');
-  if(!profile||!action)return;const requestId=window.crypto&&typeof window.crypto.randomUUID==='function'?window.crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);const payload={idempotencyKey:'homelab-'+requestId,runtimeProfileId:profile.value,action:action.value};
+  if(!profile||!action)return;const payload={idempotencyKey:atIdempotencyKey(),runtimeProfileId:profile.value,action:action.value};
   if(action.value==='set_context'){payload.context=Number(context&&context.value);if(!Number.isInteger(payload.context)||payload.context<1||payload.context>1048576){toast('critical','Context must be a positive integer.');return;}}
   if(action.value==='remove_artifact'){const model=atProfileById(profile.value),expected='REMOVE '+(model&&model.modelId||'');if(!model||!model.modelId||!confirmation||confirmation.value!==expected){toast('critical','Type '+expected+' exactly before removal.');return;}payload.confirmation=confirmation.value;}
   if(!confirm(`Queue ${action.value.replaceAll('_',' ')} for ${profile.value}? AgentTeam will re-check maintenance, active sessions and capacity before execution.`))return;
-  AT_OPERATIONS_BUSY=true;try{const r=await fetch('/api/agentteam/operations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const j=await r.json();if(!r.ok)throw new Error(j.error||'AgentTeam rejected the operation');toast('ok','Operation queued with persistent AgentTeam state.');}
+  AT_OPERATIONS_BUSY=true;try{const r=await fetch('/api/agentteam/operations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const j=await r.json();if(!r.ok)throw new Error(j.error||'AgentTeam rejected the operation');const operation=atObject(j.operation),blocked=j.accepted===false||operation.state==='BLOCKED';toast(blocked?'critical':'ok',blocked?(operation.failureReason||'AgentTeam blocked the operation safely.'):'Operation accepted into the persistent AgentTeam queue.');}
   catch(e){toast('critical',e.message||String(e));}finally{AT_OPERATIONS_BUSY=false;}await loadAgentTeamOperations(true);
 }
 async function atCancelOperation(operationId){
@@ -5031,7 +5070,7 @@ async function loadAgentTeamOperations(force){
     const response=await fetch('/api/agentteam/operations?limit=100'),operations=await response.json();AT_OPERATIONS=operations;
     if(operations.available){
       const profiles=atOperationProfiles(),groups=atMaintenanceGroups();
-      const capacities=await Promise.all(profiles.map(async model=>{try{const r=await fetch('/api/agentteam/capacity?profileId='+encodeURIComponent(model.profileId));return [model.profileId,await r.json()];}catch(e){return [model.profileId,{available:false,reason:String(e)}];}}));AT_CAPACITY=Object.fromEntries(capacities);
+      const capacities=await Promise.all(profiles.map(async model=>{try{const r=await fetch('/api/agentteam/capacity?profileId='+encodeURIComponent(model.profileId)),capacity=await r.json();if(capacity.available!==false&&(capacity.profileId!==model.profileId||capacity.modelId!==model.modelId))return [model.profileId,{available:false,reason:'AgentTeam returned capacity for a different exact profile or model.'}];return [model.profileId,capacity];}catch(e){return [model.profileId,{available:false,reason:String(e)}];}}));AT_CAPACITY=Object.fromEntries(capacities);
       const locks=await Promise.all(groups.map(async group=>{try{const r=await fetch('/api/agentteam/maintenance/'+encodeURIComponent(group));return [group,await r.json()];}catch(e){return [group,{available:false,reason:String(e)}];}}));AT_MAINTENANCE=Object.fromEntries(locks);
     }
     renderAgentTeamOperations();
@@ -10158,6 +10197,7 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !document.getEl
 .bench-primary:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--inset))}
 .bench-primary:disabled{opacity:.38;cursor:not-allowed}
 .bench-run-note{margin-left:auto;color:var(--mut);font-size:10.5px;text-align:right}
+.bench-attestation{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px;padding:9px 10px;border:1px solid var(--info);border-radius:8px;background:var(--inset)}.bench-attestation b,.bench-attestation span,.bench-attestation code{display:block}.bench-attestation b{font-size:11px}.bench-attestation span{margin-top:2px;color:var(--mut);font-size:10px}.bench-attestation code{margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--info);font-size:9px}.bench-attestation .btn-mini{align-self:start}
 .bench-progress{margin-top:12px;border:1px solid var(--bd);border-radius:7px;padding:10px 12px;background:var(--inset)}
 .bench-progress-head{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:7px}
 .bench-bar{height:6px;border-radius:3px;background:var(--free);overflow:hidden}
@@ -10214,6 +10254,7 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !document.getEl
 // call mk()/cv()/colorFor()/sic() from the main bundle and be called by showTab).
 let BENCH_TARGETS=null, BENCH_LIST=null, BENCH_AT=0, BENCH_POLL=null;
 let BENCH_TARGET_ID=null;
+let BENCH_AGENTTEAM_BINDING=null;
 const BENCH_SEL=new Set();
 const BENCH_CTX=new Set([2048,4096,8192,16384,32768]);
 const BENCH_DEV=new Set();        // selected GPU indices; empty = default (main ollama)
@@ -10266,6 +10307,40 @@ function isBenchmarkable(m){ return !!(m&&m.id||m&&m.name) && !/embed|bert|whisp
 function fitPill(fit){ if(!fit) return ''; const lbl={vram:'Fits VRAM',partial:'Spills to RAM',cpu:'CPU only'}[fit]||fit;
   const cls={vram:'ok',partial:'warn',cpu:'crit'}[fit]||'info'; return `<span class="badge ${cls}">${lbl}</span>`; }
 function selectedBenchTarget(){ return ((BENCH_TARGETS||{}).targets||[]).find(t=>t.id===BENCH_TARGET_ID)||null; }
+function benchAgentTeamPayload(target,models){
+  const a=BENCH_AGENTTEAM_BINDING;if(!a)return {ok:true,bindings:null};
+  if(!target||target.id!==a.targetId||models.length!==1||models[0]!==a.modelId)return {ok:false,error:'The benchmark selection no longer matches the exact AgentTeam attestation.'};
+  const caps=target.capabilities||{},context=Number(a.contextWindow);
+  if(caps.perRequestContextControl&&(BENCH_CTX.size!==1||!BENCH_CTX.has(context)))return {ok:false,error:'Select only the attested AgentTeam context before running.'};
+  if(!caps.perRequestContextControl&&Number(target.runtimeContext)!==context)return {ok:false,error:'The target runtime context no longer matches the exact AgentTeam attestation.'};
+  return {ok:true,bindings:{[a.modelId]:{runtime_profile_id:a.runtimeProfileId,runtime_snapshot_hash:a.runtimeSnapshotHash,hardware_fingerprint:a.hardwareFingerprint,context_window:context}}};
+}
+function renderBenchAgentTeamBinding(){
+  const host=document.getElementById('bench-agentteam-binding');if(!host)return;const a=BENCH_AGENTTEAM_BINDING;
+  if(!a){host.hidden=true;host.innerHTML='';return;}host.hidden=false;
+  host.innerHTML=`<div><b>Exact AgentTeam capacity measurement</b><span>${bEsc(a.runtimeProfileId)} · ${bEsc(a.targetId+':'+a.modelId)} · ${bCtx(a.contextWindow)} context</span><code>snapshot ${bEsc(a.runtimeSnapshotHash.slice(0,16))}… · hardware ${bEsc(a.hardwareFingerprint)}</code><span>This attestation is preserved in the benchmark run. Nothing starts until you press Run benchmark.</span></div><button class="btn-mini" id="bench-clear-agentteam-binding" type="button">Clear</button>`;
+  document.getElementById('bench-clear-agentteam-binding').onclick=()=>clearBenchAgentTeamBinding('Exact AgentTeam attestation cleared.');
+}
+function clearBenchAgentTeamBinding(message){if(!BENCH_AGENTTEAM_BINDING)return;BENCH_AGENTTEAM_BINDING=null;renderBenchAgentTeamBinding();if(message)toast('info',message);}
+async function atPrefillCapacityBenchmark(profileId){
+  const capacity=atObject(AT_CAPACITY[profileId]),attestation=atCapacityAttestation(capacity);
+  if(!attestation){toast('critical','AgentTeam did not provide a valid exact measurement attestation.');return;}
+  await renderBenchmarks(true);
+  const targets=(BENCH_TARGETS&&BENCH_TARGETS.targets)||[],target=targets.find(item=>item.id===attestation.targetId);
+  if(!target||!target.ready){toast('critical','The attested HomeLab target is not READY.');return;}
+  const model=((target.models)||[]).find(item=>(item.id||item.name)===attestation.modelId);
+  if(!model||!isBenchmarkable(model)){toast('critical','The attested model is not available on the exact HomeLab target.');return;}
+  const caps=target.capabilities||{};
+  if(caps.perRequestContextControl&&attestation.contextWindow>262144){toast('critical','The attested context exceeds HomeLab Benchmark Lab’s per-request limit.');return;}
+  if(!caps.perRequestContextControl&&Number(target.runtimeContext)!==attestation.contextWindow){toast('critical','The target runtime context does not match the AgentTeam attestation.');return;}
+  BENCH_TARGET_ID=attestation.targetId;BENCH_SEL.clear();BENCH_SEL.add(attestation.modelId);BENCH_DEV.clear();
+  if(caps.perRequestContextControl){BENCH_CTX.clear();BENCH_CTX.add(attestation.contextWindow);BENCH_CTX_INIT=true;}
+  BENCH_AGENTTEAM_BINDING=attestation;
+  const filter=document.getElementById('bench-modelfilter');if(filter)filter.value='';const gpuMode=document.getElementById('bench-gpumode');if(gpuMode)gpuMode.value='auto';
+  showTab('benchmarks');
+  renderBenchTargetSelector();buildBenchModelList();buildBenchCtxChips();buildBenchDevChips();renderBenchAgentTeamBinding();updateBenchRunBtn();
+  toast('ok','Exact AgentTeam measurement prepared. Review the workload, then press Run benchmark.');
+}
 function benchStats(r){ return (((r||{}).summary||{}).repetitions)||{}; }
 function benchMedianMetric(r,k){ return ((((benchStats(r).metrics||{})[k])||{}).median); }
 function benchMetricCV(r,k){ const v=((benchStats(r).metrics||{})[k]||{}).cv; return v==null?null:v; }
@@ -10313,6 +10388,7 @@ async function loadBenchTargets(){
   buildBenchModelList();
   buildBenchCtxChips();
   buildBenchDevChips();
+  renderBenchAgentTeamBinding();
   syncBenchJobUI();
 }
 
@@ -10357,6 +10433,7 @@ function buildBenchDevChips(){
   box.innerHTML = chip(BENCH_DEV.size===0,'Default (main ollama)','data-dev="default"')
     + gpus.map(g=>chip(BENCH_DEV.has(g.idx), (g.name||('GPU '+g.idx)), 'data-dev="'+g.idx+'"')).join('');
   box.querySelectorAll('.bench-chip').forEach(ch=>ch.onclick=()=>{
+    clearBenchAgentTeamBinding('Exact AgentTeam attestation cleared because GPU placement changed.');
     if(ch.dataset.dev==='default'){ BENCH_DEV.clear(); }
     else { const i=+ch.dataset.dev; BENCH_DEV.has(i)?BENCH_DEV.delete(i):BENCH_DEV.add(i); }
     buildBenchDevChips();   // re-render to sync the Default chip
@@ -10379,6 +10456,7 @@ function buildBenchModelList(){
   const n=all.length;
   const syncCount=()=>{ document.getElementById('bench-modelcount').textContent = `${BENCH_SEL.size} / ${n} selected`; };
   box.querySelectorAll('input[data-bm]').forEach(cb=>cb.onchange=()=>{
+    clearBenchAgentTeamBinding('Exact AgentTeam attestation cleared because the model selection changed.');
     cb.checked?BENCH_SEL.add(cb.dataset.bm):BENCH_SEL.delete(cb.dataset.bm);
     syncCount(); updateBenchRunBtn();
   });
@@ -10390,10 +10468,12 @@ function buildBenchCtxChips(){
   const box=document.getElementById('bench-ctxchips'); if(!box||!BENCH_TARGETS) return;
   const target=selectedBenchTarget(), caps=(target&&target.capabilities)||{};
   if(!caps.perRequestContextControl){ box.innerHTML=''; updateBenchRunBtn(); return; }
-  const ladder=BENCH_TARGETS.ctx_ladder||[2048,4096,8192,16384,32768];
+  const baseLadder=BENCH_TARGETS.ctx_ladder||[2048,4096,8192,16384,32768],attested=BENCH_AGENTTEAM_BINDING&&BENCH_AGENTTEAM_BINDING.targetId===BENCH_TARGET_ID?BENCH_AGENTTEAM_BINDING.contextWindow:null;
+  const ladder=[...new Set([...baseLadder,...(attested?[attested]:[])])].sort((a,b)=>a-b);
   if(!BENCH_CTX_INIT){ BENCH_CTX.clear(); ladder.filter(c=>c<=32768).forEach(c=>BENCH_CTX.add(c)); BENCH_CTX_INIT=true; }
   box.innerHTML = ladder.map(c=>`<span class="bench-chip ${BENCH_CTX.has(c)?'on':''}" data-ctx="${c}">${bCtx(c)}</span>`).join('');
   box.querySelectorAll('.bench-chip').forEach(ch=>ch.onclick=()=>{
+    clearBenchAgentTeamBinding('Exact AgentTeam attestation cleared because the context changed.');
     const c=+ch.dataset.ctx; BENCH_CTX.has(c)?BENCH_CTX.delete(c):BENCH_CTX.add(c); ch.classList.toggle('on'); updateBenchRunBtn();
   });
 }
@@ -10402,8 +10482,9 @@ function updateBenchRunBtn(){
   const btn=document.getElementById('bench-run'); if(!btn) return;
   const jobActive=BENCH_LIST&&BENCH_LIST.job&&BENCH_LIST.job.active;
   const target=selectedBenchTarget(), caps=(target&&target.capabilities)||{};
+  const attestation=benchAgentTeamPayload(target,[...BENCH_SEL]);
   btn.disabled = jobActive || !target || !target.ready || BENCH_SEL.size===0 ||
-    (caps.perRequestContextControl && BENCH_CTX.size===0);
+    (caps.perRequestContextControl && BENCH_CTX.size===0) || !attestation.ok;
 }
 
 function bElapsed(startTs){
@@ -10445,6 +10526,9 @@ async function startBench(){
   const num_gpu = caps.gpuDeviceSelection?(mode==='auto'?null:(mode==='max'?999:0)):null;
   const devices=caps.gpuDeviceSelection?[...BENCH_DEV].sort((a,b)=>a-b):[];
   const payload={target_id:target.id,models,gen_tokens:gen,prompt_tokens:prompt,repetitions};
+  const attestation=benchAgentTeamPayload(target,models);
+  if(!attestation.ok){toast('critical',attestation.error);return;}
+  if(attestation.bindings)payload.agentteam_bindings=attestation.bindings;
   if(ctxList) payload.ctx_list=ctxList;
   if(caps.gpuDeviceSelection){ payload.num_gpu=num_gpu; payload.devices=devices; }
   const btn=document.getElementById('bench-run'); btn.disabled=true;
@@ -10588,6 +10672,7 @@ function renderBenchTable(runs, cur){
   });
   card.querySelectorAll('[data-brerun]').forEach(b=>b.onclick=(e)=>{
     e.stopPropagation();
+    clearBenchAgentTeamBinding('Exact AgentTeam attestation cleared for the historical re-run.');
     if((BENCH_TARGETS.targets||[]).some(t=>t.id===b.dataset.brtarget)) BENCH_TARGET_ID=b.dataset.brtarget;
     BENCH_SEL.clear(); BENCH_SEL.add(b.dataset.brerun); renderBenchTargetSelector(); buildBenchModelList(); buildBenchCtxChips(); buildBenchDevChips(); startBench();
   });
@@ -10788,9 +10873,10 @@ async function drawBenchCompare(allDone){
   const cancel=document.getElementById('bench-cancel'); if(cancel) cancel.onclick=cancelBench;
   const flt=document.getElementById('bench-modelfilter'); if(flt) flt.oninput=buildBenchModelList;
   const target=document.getElementById('bench-target'); if(target) target.onchange=()=>{
-    BENCH_TARGET_ID=target.value; BENCH_SEL.clear(); BENCH_DEV.clear(); BENCH_CTX_INIT=false;
+    clearBenchAgentTeamBinding('Exact AgentTeam attestation cleared because the target changed.');BENCH_TARGET_ID=target.value; BENCH_SEL.clear(); BENCH_DEV.clear(); BENCH_CTX_INIT=false;
     renderBenchTargetSelector(); buildBenchModelList(); buildBenchCtxChips(); buildBenchDevChips(); updateBenchRunBtn();
   };
+  const gpuMode=document.getElementById('bench-gpumode');if(gpuMode)gpuMode.onchange=()=>clearBenchAgentTeamBinding('Exact AgentTeam attestation cleared because GPU placement changed.');
   const sel=document.getElementById('bench-sweep-model'); if(sel) sel.onchange=()=>renderBenchSweep(sel.value);
   const rflt=document.getElementById('bench-results-filter'); if(rflt) rflt.oninput=()=>{ BENCH_FILTER=rflt.value; if(BENCH_LIST) renderBenchTable(BENCH_LIST.runs||[], (BENCH_LIST.currency||'$')); };
   // Deep link/reload straight into #benchmarks: showTab already ran (before this

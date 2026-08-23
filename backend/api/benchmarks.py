@@ -2,6 +2,7 @@
 from dataclasses import replace
 import json
 import os
+import re
 import socket
 import threading
 import time
@@ -25,6 +26,12 @@ bp = Blueprint("benchmarks", __name__)
 HARNESS_VERSION = "2"
 MAX_REQUEST_BYTES = 64 * 1024
 MAX_MODEL_ID = 512
+_AGENTTEAM_BINDING_FIELDS = {
+    "runtime_profile_id", "runtime_snapshot_hash", "hardware_fingerprint",
+    "context_window",
+}
+_AGENTTEAM_PROFILE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,255}$")
+_SHA256_RE = re.compile(r"^[a-f0-9]{64}$")
 
 _JOB_LOCK = threading.Lock()
 _JOB = {
@@ -572,6 +579,7 @@ def bench_start():
     if len(models) > bench.MAX_MODELS_PER_JOB:
         return jsonify({"ok": False, "error": f"at most {bench.MAX_MODELS_PER_JOB} models are allowed"}), 400
     try:
+        agentteam_bindings = _agentteam_bindings(body.get("agentteam_bindings"), models)
         repetitions = _bounded_int(body.get("repetitions"), 1 if legacy_compat else 3, 1, 20, "repetitions")
         gen_tokens = _bounded_int(body.get("gen_tokens"), bench.DEFAULT_GEN_TOKENS, 2, 2048, "gen_tokens")
         prompt_tokens = _bounded_int(body.get("prompt_tokens"), bench.DEFAULT_PROMPT_TOKENS, 8, 8192, "prompt_tokens")
@@ -662,13 +670,16 @@ def bench_start():
                 model_info = available[model]
                 run_id = uuid.uuid4().hex
                 runtime = description.get("runtime") or {}
+                run_target_snapshot = dict(target_snapshot)
+                if model in agentteam_bindings:
+                    run_target_snapshot["agentteam_binding"] = dict(agentteam_bindings[model])
                 metadata = {
                     "target_id": target_id,
                     "adapter_type": spec.type,
                     "model_display_name": model_info.get("displayName") or model,
                     "context_mode": spec.context_mode,
                     "timing_source": None,
-                    "target_snapshot": _json(target_snapshot),
+                    "target_snapshot": _json(run_target_snapshot),
                     "hardware_snapshot": _json(hardware),
                     "provenance": _json({"harness_version": HARNESS_VERSION,
                                          "app_git_revision": os.environ.get("HLM_GIT_REVISION") or None}),
@@ -739,6 +750,50 @@ def _bounded_int(value, default, low, high, label):
     return parsed
 
 
+def _agentteam_bindings(value, models):
+    """Validate optional exact-profile metadata without inferring identity.
+
+    The benchmark runner can measure a target/model by itself, but it cannot
+    truthfully infer which AgentTeam runtime snapshot requested that run.  A
+    caller that owns that identity may bind selected models explicitly; the
+    immutable binding is stored with the run snapshot and never contains
+    credentials.
+    """
+    if value is None:
+        return {}
+    if not isinstance(value, dict):
+        raise ValueError("agentteam_bindings must be an object keyed by selected model ID")
+    unknown_models = set(value) - set(models)
+    if unknown_models:
+        raise ValueError("agentteam_bindings may reference only selected model IDs")
+    bindings = {}
+    for model, raw in value.items():
+        if not isinstance(raw, dict) or set(raw) - _AGENTTEAM_BINDING_FIELDS:
+            raise ValueError(f"agentteam binding for {model!r} contains unsupported fields")
+        required = ("runtime_profile_id", "runtime_snapshot_hash", "hardware_fingerprint")
+        if any(field not in raw for field in required):
+            raise ValueError(f"agentteam binding for {model!r} is incomplete")
+        profile_id = raw.get("runtime_profile_id")
+        snapshot_hash = raw.get("runtime_snapshot_hash")
+        fingerprint = raw.get("hardware_fingerprint")
+        if not isinstance(profile_id, str) or not _AGENTTEAM_PROFILE_RE.fullmatch(profile_id):
+            raise ValueError("runtime_profile_id must be a valid exact profile ID")
+        if not isinstance(snapshot_hash, str) or not _SHA256_RE.fullmatch(snapshot_hash):
+            raise ValueError("runtime_snapshot_hash must be a lowercase SHA-256 digest")
+        if not isinstance(fingerprint, str) or not fingerprint.strip() or len(fingerprint) > 512:
+            raise ValueError("hardware_fingerprint must be a non-empty string up to 512 characters")
+        binding = {
+            "runtime_profile_id": profile_id,
+            "runtime_snapshot_hash": snapshot_hash,
+            "hardware_fingerprint": fingerprint,
+        }
+        if raw.get("context_window") is not None:
+            binding["context_window"] = _bounded_int(
+                raw.get("context_window"), None, 1, 4_194_304, "context_window")
+        bindings[model] = binding
+    return bindings
+
+
 def _device_label(devices, gpus, spec):
     if not devices:
         return spec.display_name
@@ -762,6 +817,63 @@ def _safe(value):
         return None
 
 
+def _capacity_evidence(status, summary, target_snapshot, ended_at):
+    """Return capacity only for measured, exactly bound residency evidence."""
+    if status != "done" or not isinstance(summary, dict) or not isinstance(target_snapshot, dict):
+        return None
+    binding = target_snapshot.get("agentteam_binding")
+    if not isinstance(binding, dict):
+        return None
+    profile_id = binding.get("runtime_profile_id")
+    snapshot_hash = binding.get("runtime_snapshot_hash")
+    fingerprint = binding.get("hardware_fingerprint")
+    if (not isinstance(profile_id, str) or not _AGENTTEAM_PROFILE_RE.fullmatch(profile_id)
+            or not isinstance(snapshot_hash, str) or not _SHA256_RE.fullmatch(snapshot_hash)
+            or not isinstance(fingerprint, str) or not fingerprint.strip()):
+        return None
+    fit_value = summary.get("fit")
+    if isinstance(fit_value, bool):
+        fit = fit_value
+    elif fit_value == "vram":
+        fit = True
+    elif fit_value in ("partial", "cpu"):
+        fit = False
+    else:
+        return None
+    device_mb = summary.get("vram_mb")
+    offloaded_mb = summary.get("ram_offload_mb")
+    if device_mb is None and offloaded_mb is None:
+        return None
+    if (device_mb is not None and (isinstance(device_mb, bool) or
+                                   not isinstance(device_mb, (int, float)) or device_mb < 0)
+            or offloaded_mb is not None and
+            (isinstance(offloaded_mb, bool) or
+             not isinstance(offloaded_mb, (int, float)) or offloaded_mb < 0)):
+        return None
+    measured_context = next((summary.get(key) for key in
+                             ("recommended_ctx", "best_ctx", "runtime_context")
+                             if isinstance(summary.get(key), int) and summary.get(key) > 0), None)
+    bound_context = binding.get("context_window")
+    if measured_context is not None and bound_context is not None and measured_context != bound_context:
+        return None
+    if not ended_at:
+        return None
+    return {
+        "runtime_profile_id": profile_id,
+        "runtime_snapshot_hash": snapshot_hash,
+        "hardware_fingerprint": fingerprint,
+        "context_window": measured_context or bound_context,
+        "fit": fit,
+        "offloaded_bytes": (round(offloaded_mb * 1_048_576)
+                             if offloaded_mb is not None else None),
+        "device_memory_bytes": (round(device_mb * 1_048_576)
+                                if device_mb is not None else None),
+        # The runner measures model offload, not total per-model system RAM.
+        "ram_bytes": None,
+        "measured_at": ended_at,
+    }
+
+
 def _run_row_to_dict(row):
     (run_id, host, endpoint, model, family, param_size, quant, size_bytes, status,
      config, summary, gpu, error, created_at, started_at, ended_at,
@@ -773,6 +885,7 @@ def _run_row_to_dict(row):
     context_mode = context_mode or "per-request-configurable"
     timing_source = timing_source or ("ollama-native" if adapter_type == "ollama" else "unavailable")
     parsed_summary = _safe(summary)
+    parsed_target_snapshot = _safe(target_snapshot)
     if status == "invalid" and isinstance(parsed_summary, dict):
         # The raw repetition rows remain available from the detail endpoint,
         # but invalid historical measurements must never be rankable through
@@ -797,12 +910,14 @@ def _run_row_to_dict(row):
         "duration": ended_at - started_at if ended_at and started_at else None,
         "energy_kwh": energy_kwh, "cost": cost, "avg_w": avg_w, "peak_w": peak_w,
         "context_mode": context_mode, "timing_source": timing_source,
-        "target_snapshot": _safe(target_snapshot),
+        "target_snapshot": parsed_target_snapshot,
         "hardware_snapshot": _safe(hardware_snapshot),
         "provenance": _safe(provenance), "runtime_version": runtime_version,
         "harness_version": harness_version or "legacy",
         "benchmark_mode": benchmark_mode or "legacy-context-sweep",
         "repetition_count": repetitions or 1,
+        "capacity_evidence": _capacity_evidence(
+            status, parsed_summary, parsed_target_snapshot, ended_at),
     }
 
 

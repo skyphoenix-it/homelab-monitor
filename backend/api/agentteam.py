@@ -148,6 +148,28 @@ def api_agentteam_recommendations():
     return _read_response("/api/benchmarks/recommendations", query)
 
 
+@bp.get("/api/agentteam/campaigns/<campaign_id>")
+def api_agentteam_campaign_evidence(campaign_id):
+    if not _IDENTIFIER_RE.fullmatch(campaign_id or ""):
+        return jsonify({"ok": False, "error": "invalid campaign ID"}), 400
+    query, error = _strict_query(set())
+    if error:
+        return error
+    return _read_response(
+        "/api/benchmarks/campaigns/%s" % quote(campaign_id, safe=""), query)
+
+
+@bp.get("/api/agentteam/trials/<trial_id>")
+def api_agentteam_trial_evidence(trial_id):
+    if not _IDENTIFIER_RE.fullmatch(trial_id or ""):
+        return jsonify({"ok": False, "error": "invalid trial ID"}), 400
+    query, error = _strict_query(set())
+    if error:
+        return error
+    return _read_response(
+        "/api/benchmarks/trials/%s" % quote(trial_id, safe=""), query)
+
+
 @bp.get("/api/agentteam/operations")
 def api_agentteam_operations():
     query, error = _strict_query({"state", "profileId", "limit"})

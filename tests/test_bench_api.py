@@ -147,6 +147,74 @@ class TestBenchAPI(unittest.TestCase):
         self.assertEqual(deleted.status_code, 200)
         self.assertEqual(self.client.get("/api/bench/" + run_id).status_code, 404)
 
+    def test_exact_agentteam_binding_emits_only_measured_capacity_evidence(self):
+        binding = {
+            "runtime_profile_id": "local-coder",
+            "runtime_snapshot_hash": "a" * 64,
+            "hardware_fingerprint": "aiserver-vulkan",
+            "context_window": 131072,
+        }
+        response = self.client.post("/api/bench", json={
+            "target_id": "swap", "models": ["same/model"],
+            "repetitions": 1, "gen_tokens": 8, "prompt_tokens": 32,
+            "agentteam_bindings": {"same/model": binding},
+        })
+        self.assertEqual(response.status_code, 200, response.get_json())
+        run_id = response.get_json()["run_ids"][0]
+        deadline = time.time() + 5
+        while time.time() < deadline:
+            with benchmarks._JOB_LOCK:
+                if not benchmarks._JOB["active"]:
+                    break
+            time.sleep(0.02)
+
+        detail = self.client.get("/api/bench/" + run_id).get_json()
+        self.assertEqual(detail["target_snapshot"]["agentteam_binding"], binding)
+        # llama-swap does not currently expose residency, so identity alone is
+        # deliberately insufficient to claim capacity.
+        self.assertIsNone(detail["capacity_evidence"])
+
+        measured = dict(detail["summary"])
+        measured.update({
+            "fit": "partial", "vram_mb": 12288, "ram_offload_mb": 2048,
+            "runtime_context": 131072,
+        })
+        bench_repo.update_run(
+            "summary=?", [json.dumps(measured), run_id], conn=app.DB)
+        evidence = self.client.get("/api/bench/" + run_id).get_json()["capacity_evidence"]
+        self.assertEqual(evidence, {
+            "runtime_profile_id": "local-coder",
+            "runtime_snapshot_hash": "a" * 64,
+            "hardware_fingerprint": "aiserver-vulkan",
+            "context_window": 131072,
+            "fit": False,
+            "offloaded_bytes": 2048 * 1024 * 1024,
+            "device_memory_bytes": 12288 * 1024 * 1024,
+            "ram_bytes": None,
+            "measured_at": detail["ended_at"],
+        })
+
+    def test_agentteam_binding_validation_is_strict(self):
+        base = {
+            "target_id": "swap", "models": ["same/model"],
+            "agentteam_bindings": {"same/model": {
+                "runtime_profile_id": "local-coder",
+                "runtime_snapshot_hash": "A" * 64,
+                "hardware_fingerprint": "aiserver-vulkan",
+            }},
+        }
+        response = self.client.post("/api/bench", json=base)
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("lowercase SHA-256", response.get_json()["error"])
+        base["agentteam_bindings"] = {"not-selected": {
+            "runtime_profile_id": "local-coder",
+            "runtime_snapshot_hash": "a" * 64,
+            "hardware_fingerprint": "aiserver-vulkan",
+        }}
+        response = self.client.post("/api/bench", json=base)
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("selected model IDs", response.get_json()["error"])
+
     def test_single_flight_conflict(self):
         with benchmarks._JOB_LOCK:
             benchmarks._JOB["active"] = True
