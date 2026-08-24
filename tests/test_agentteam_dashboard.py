@@ -56,7 +56,13 @@ class TestAgentTeamDashboard(unittest.TestCase):
         self.assertIn("data-at-evidence-kind=\"trial\"", self.html)
         self.assertIn("performanceEvidence.capturedAt", self.html)
         self.assertIn("performanceEvidence.timingSource", self.html)
+        self.assertIn("AgentTeam trial median · HomeLab ", self.html)
+        self.assertNotIn("status+' · task median'", self.html)
         self.assertNotIn("data-at-benchmark-profile", self.html)
+
+    def test_advisor_exposes_loading_state_before_the_request_finishes(self):
+        self.assertIn("status.textContent=AT_RECOMMENDATIONS_BUSY?'loading':'not loaded'", self.html)
+        self.assertIn("AT_RECOMMENDATIONS_BUSY=true;renderAgentTeamAdvisor();", self.html)
 
     def test_operations_use_persistent_agentteam_contract(self):
         self.assertIn("/api/agentteam/operations?limit=100", self.html)

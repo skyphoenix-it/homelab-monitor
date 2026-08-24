@@ -4900,7 +4900,8 @@ function atPerformance(item,candidate){
   const speed=atPick([performance],[['medianGenerationTokensPerSecond'],['tokensPerSecond']]);
   if(status==='READY'&&speed!=null&&Number.isFinite(+speed))return {value:(+speed).toFixed(1)+' tok/s',detail:'serving · '+status,status,reason:performance.reason||''};
   const wall=atObject(candidate.evidence).medianDurationMs;
-  return {value:wall==null?'—':atDuration(+wall),detail:wall==null?status:(status+' · task median'),status,reason:performance.reason||''};
+  const readableStatus=status.replaceAll('_',' ');
+  return {value:wall==null?'—':atDuration(+wall),detail:wall==null?readableStatus:('AgentTeam trial median · HomeLab '+readableStatus),status,reason:performance.reason||''};
 }
 function atCurrentRoute(taskType){const route=AT_MODELS&&Array.isArray(AT_MODELS.routes)?AT_MODELS.routes.find(r=>r.taskType===taskType):null;return route||{};}
 function atExpandedRemember(host){if(!host)return;host.querySelectorAll('details[data-at-expand]').forEach(el=>{if(el.open)AT_EXPANDED.add(el.dataset.atExpand);else AT_EXPANDED.delete(el.dataset.atExpand);});}
@@ -4940,7 +4941,7 @@ async function atApplyRecommendation(taskType,profileId,label,state){
 function renderAgentTeamAdvisor(){
   const host=document.getElementById('agentteam-advisor-body'),status=document.getElementById('agentteam-advisor-status');if(!host||!status)return;
   document.querySelectorAll('[data-at-scope]').forEach(btn=>btn.classList.toggle('on',btn.dataset.atScope===AT_ADVISOR_SCOPE));
-  if(!AT_RECOMMENDATIONS){status.className='badge info';status.textContent='not loaded';host.innerHTML='<div class="muted">Reading benchmark recommendations from AgentTeam…</div>';return;}
+  if(!AT_RECOMMENDATIONS){status.className='badge info';status.textContent=AT_RECOMMENDATIONS_BUSY?'loading':'not loaded';host.innerHTML='<div class="muted">Reading benchmark recommendations from AgentTeam…</div>';return;}
   if(!AT_RECOMMENDATIONS.available){status.className='badge warn';status.textContent='unavailable';host.innerHTML=`<div class="at-error"><b>Advisor endpoint is not available yet</b><div style="margin-top:4px">${esc(AT_RECOMMENDATIONS.reason||'AgentTeam has not exposed recommendation evidence.')}</div></div>`;return;}
   atExpandedRemember(host);
   const all=atRecommendationList(),byTask={};all.forEach(item=>{const task=item.taskType||item.caseKind||item.task;if(AT_TASKS[task])byTask[task]=item;});
@@ -4977,7 +4978,7 @@ function renderAgentTeamAdvisor(){
 async function loadAgentTeamRecommendations(force){
   const panel=document.getElementById('ai-model-advisor');
   if(AT_RECOMMENDATIONS_BUSY||(!force&&panel&&panel.contains(document.activeElement)))return;
-  AT_RECOMMENDATIONS_BUSY=true;
+  AT_RECOMMENDATIONS_BUSY=true;renderAgentTeamAdvisor();
   try{if(!AT_MODELS||!AT_MODELS.available){const modelsResponse=await fetch('/api/agentteam/models');AT_MODELS=await modelsResponse.json();}const r=await fetch('/api/agentteam/recommendations?mode=controlled');const j=await r.json();AT_RECOMMENDATIONS=j;renderAgentTeamAdvisor();}
   catch(e){AT_RECOMMENDATIONS={available:false,reason:'Could not read recommendations: '+e};renderAgentTeamAdvisor();}
   finally{AT_RECOMMENDATIONS_BUSY=false;}
