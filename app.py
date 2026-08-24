@@ -5724,6 +5724,18 @@ def _amd_enrich_card(g, dev):
 _DRM_UNITS = {"": 1, "KiB": 1024, "MiB": 1048576, "GiB": 1073741824, "TiB": 1099511627776}
 _DRM_MAJOR = 226        # /dev/dri/* — char-major-226, Documentation/admin-guide/devices.txt
 
+def _device_major(rdev):
+    """Return a portable major number for a stat ``st_rdev`` value.
+
+    Darwin exposes some synthetic Linux device numbers as signed 32-bit values;
+    passing a negative value directly to ``os.major`` raises ``OverflowError``.
+    Normalising only that representation keeps native positive device numbers
+    unchanged and makes fixture-driven tests behave like the Linux host.
+    """
+    if rdev < 0:
+        rdev &= 0xffffffff
+    return os.major(rdev)
+
 def _fdinfo_bytes(val):
     """DRM fdinfo memory value ('326612 KiB', '4 MiB') → bytes. 0 when the field is
     absent or malformed.
@@ -5816,7 +5828,7 @@ def amd_fdinfo_procs(proc_root="/proc"):
         devs = {}      # pdev -> [vram bytes, gtt bytes]
         for fd in fds:
             rdev = _drm_fd_rdev(proc_root, pid, fd)
-            if rdev is not None and os.major(rdev) != _DRM_MAJOR:
+            if rdev is not None and _device_major(rdev) != _DRM_MAJOR:
                 continue                       # cheap reject; None = read fdinfo anyway
             try:
                 with open(os.path.join(proc_root, pid, "fdinfo", fd)) as f:
@@ -7410,7 +7422,8 @@ def _public_monitors(now):
 def _public_monitors_summary(monitors):
     return {"total": len(monitors),
             "up": sum(1 for m in monitors if m["state"] == "up"),
-            "down": sum(1 for m in monitors if m["state"] == "down")}
+            "down": sum(1 for m in monitors if m["state"] == "down"),
+            "maintenance": sum(1 for m in monitors if m.get("in_maintenance"))}
 
 def _public_incident_feed(monitors, now, days=14, cap=25):
     """Recent incidents across all public components, tagged with the service
@@ -7498,6 +7511,10 @@ def _public_status_detail(cid, now):
     return {
         "id": check["id"], "label": check["label"], "type": check["type"],
         "host": _public_monitor_host(check),
+        "in_maintenance": (
+            _in_maintenance("uptime", check["id"])
+            or _in_maintenance("uptime", check.get("label", ""))
+        ),
         "state": s["state"], "last_latency_ms": s["last_latency_ms"],
         "last_checked": s["last_checked"], "interval_sec": check["interval_sec"],
         "up_since": _uptime_up_since(rows90),
@@ -7518,11 +7535,11 @@ def _public_overall_status(cards, monitors):
     """ok only when every overview card is ok and no public monitor is down;
     crit if a monitor is down; maintenance if nothing is down but something
     is covered by an active maintenance window; warn otherwise."""
-    if any(m["state"] == "down" for m in monitors):
+    if any(m["state"] == "down" and not m.get("in_maintenance") for m in monitors):
         return "crit"
+    if any(m.get("in_maintenance") for m in monitors):
+        return "maintenance"
     if all(c.get("status") == "ok" for c in cards):
-        if any(m.get("in_maintenance") for m in monitors):
-            return "maintenance"
         return "ok"
     return "warn"
 

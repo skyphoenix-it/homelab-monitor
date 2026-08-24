@@ -1,5 +1,6 @@
 """Target-aware LLM Benchmark Lab routes and cooperative single-flight worker."""
 from dataclasses import replace
+import logging
 import json
 import os
 import re
@@ -217,6 +218,7 @@ def _cost_result(started, ended, hardware):
         tariff = {k: ctx.get(k) for k in
                   ("mode", "currency", "day", "night", "night_start", "night_end")}
     except Exception as exc:
+        logging.debug("Benchmark tariff context is unavailable", exc_info=True)
         return None, None, None, None, {"source": "unavailable", "reason": str(exc)[:200]}
     if not power_available:
         return None, None, None, None, {
@@ -227,6 +229,7 @@ def _cost_result(started, ended, hardware):
             energy, cost, avg_w, _peak_util = _app._run_cost_window(
                 _app.DB.cursor(), started, ended, ctx)
     except Exception as exc:
+        logging.debug("Benchmark cost calculation failed", exc_info=True)
         return None, None, None, None, {
             "source": "unavailable", "reason": str(exc)[:200], "tariff": tariff}
     if not avg_w or not energy:
@@ -260,6 +263,7 @@ def _docker_rm_bench_container():
             if code == 404:
                 return
         except Exception:
+            logging.debug("Benchmark scratch-container status check failed", exc_info=True)
             return
         time.sleep(0.5)
 
