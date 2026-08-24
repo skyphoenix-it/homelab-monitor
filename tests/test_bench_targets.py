@@ -5,6 +5,7 @@ import tempfile
 import threading
 import time
 import unittest
+import urllib.error
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest.mock import patch
 
@@ -178,6 +179,19 @@ class TestManifest(unittest.TestCase):
 
 
 class TestAdapters(unittest.TestCase):
+    def test_unreachable_target_uses_operator_friendly_reason(self):
+        spec = TargetSpec("generic", "Generic", "openai-compatible",
+                          "http://127.0.0.1:9")
+        failure = urllib.error.URLError(OSError(61, "Connection refused"))
+        with patch("backend.bench_targets._OPENER.open", side_effect=failure):
+            target = OpenAICompatibleAdapter(spec).probe()
+        self.assertEqual(target["state"], "UNAVAILABLE")
+        self.assertEqual(
+            target["reason"],
+            "Target endpoint is unreachable. Start or reconnect the configured local runtime.",
+        )
+        self.assertNotIn("Errno", target["reason"])
+
     def test_llama_swap_discovery_preserves_exact_identity(self):
         with FakeServer() as fake:
             spec = TargetSpec("swap", "llama-swap", "llama-swap", fake.url,

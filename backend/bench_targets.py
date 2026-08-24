@@ -268,8 +268,9 @@ class BenchmarkTargetAdapter:
             body = exc.read(2048).decode("utf-8", "replace")
             raise TargetHTTPError(exc.code, body) from exc
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            reason = getattr(exc, "reason", exc)
-            raise TargetUnavailable(str(reason)[:300]) from exc
+            raise TargetUnavailable(
+                "Target endpoint is unreachable. Start or reconnect the configured local runtime."
+            ) from exc
 
     def _json(self, path, method="GET", payload=None, timeout=8):
         with self._open(path, method=method, payload=payload, timeout=timeout) as response:
