@@ -34,43 +34,6 @@ html[data-reduced-motion="1"] *::after{transition:none!important;animation:none!
 header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 h1{font-size:22px;margin:0}.ver{color:var(--mut);font-size:12px;border:1px solid var(--bd);border-radius:20px;padding:1px 9px}
 .prebadge{display:inline-block;margin-left:5px;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#d29922;border:1px solid #d29922;border-radius:6px;padding:0 5px;vertical-align:middle}
-/* GitHub engagement cluster — sits in the sidebar right under the brand/version */
-.ghbox{display:flex;flex-direction:column;gap:7px;padding:11px 13px 12px;border-bottom:1px solid var(--bd)}
-.ghstar{position:relative;display:flex;align-items:center;gap:8px;text-decoration:none;border:1px solid var(--accent);border-radius:9px;padding:7px 11px;color:#1a1100;font-weight:600;font-size:13px;background:linear-gradient(180deg,#e6b948,#d29922);box-shadow:0 1px 1px #0000001f;transition:transform .12s ease,filter .2s;overflow:visible}
-.ghstar:hover{filter:brightness(1.07);transform:translateY(-1px)}
-.ghstar svg{width:15px;height:15px;fill:currentColor;flex:none}
-.ghstar .cnt{margin-left:auto;background:#1a110022;border-radius:6px;padding:1px 7px;font-variant-numeric:tabular-nums;font-weight:700;min-width:18px;text-align:center}
-/* discrete idle pulse to draw the eye, ~every 3.6s; stops once starred / reduced-motion */
-.ghstar:not(.starred){animation:ghpulse 3.6s ease-in-out infinite}
-@keyframes ghpulse{0%,70%,100%{box-shadow:0 1px 1px #0000001f, 0 0 0 0 rgba(210,153,34,0)}84%{box-shadow:0 1px 1px #0000001f, 0 0 0 5px rgba(210,153,34,.30)}}
-@media(prefers-reduced-motion:reduce){.ghstar{animation:none!important}}
-/* once starred: calm, muted, no pulse */
-.ghstar.starred{background:transparent;border-color:var(--bd);color:var(--mut);box-shadow:none;font-weight:500}
-.ghstar.starred:hover{border-color:var(--mut);filter:none;transform:none}
-.ghstar.starred svg{fill:var(--accent)}
-.ghstar.starred .cnt{background:var(--inset);color:var(--mut)}
-/* secondary repo / issue buttons */
-.ghlinks{display:flex;gap:7px}
-.ghlinks a{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:12px;color:var(--mut);text-decoration:none;border:1px solid var(--bd);border-radius:7px;padding:5px 6px;transition:color .15s,border-color .15s,background .15s}
-.ghlinks a:hover{color:var(--tx);border-color:var(--mut);background:var(--hover)}
-.ghlinks svg{width:13px;height:13px;fill:currentColor;flex:none}
-.social{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:1px}
-.soc{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;font-size:12px;font-weight:600;color:var(--mut);border:1px solid var(--bd);border-radius:7px;padding:5px 6px;transition:color .15s,border-color .15s,background .15s}
-.soc svg{width:14px;height:14px;fill:currentColor;flex:none}
-.soc:hover{color:var(--tx);border-color:var(--mut);background:var(--hover)}
-.soc.discord:hover{color:#fff;background:#5865F2;border-color:#5865F2}
-.soc.coffee:hover{color:#000;background:#FFDD00;border-color:#FFDD00}
-.star-cta{font-size:11px;color:var(--mut);line-height:1.4}
-.star-cta a{color:var(--accent);text-decoration:none;border-bottom:1px dotted transparent;transition:border-color .2s}
-.star-cta a:hover{border-bottom-color:var(--accent)}
-.star-cta.cta-post{display:none}
-.ghstar.starred ~ .cta-pre{display:none}
-.ghstar.starred ~ .cta-post{display:block}
-/* click-celebration sparkles */
-.sparkles{position:absolute;left:15px;top:50%;width:0;height:0;pointer-events:none}
-.spark{position:absolute;left:0;top:0;width:5px;height:5px;border-radius:50%;background:#fff5d6;box-shadow:0 0 4px #ffcf4d;opacity:0}
-.spark.go{animation:sparkfly .62s ease-out forwards}
-@keyframes sparkfly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}
 .live{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:13px;margin-left:auto}
 .mcp-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--bd);background:var(--inset);color:var(--mut);cursor:default;white-space:nowrap;line-height:1.3}
 .mcp-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
@@ -649,7 +612,6 @@ body{background:var(--canvas)}
 .nrow.on .hic{color:var(--accent)}
 .nrow .tdot{width:7px;height:7px;border-radius:2px;margin-left:auto}
 .foot{border-top:1px solid var(--bd);padding:10px;display:flex;flex-direction:column;gap:9px}
-.foot .ghstar{align-self:flex-start}
 .footrow{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
 .thtoggle{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--mut);font:inherit;font-size:12px;cursor:pointer;padding:3px 2px}
 .thtoggle:hover{color:var(--tx)}
@@ -757,14 +719,6 @@ th{font-size:10px;text-transform:uppercase;letter-spacing:.05em}
   .navlist{display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;flex:1 1 100%;order:3;padding:5px 8px;gap:3px;scrollbar-width:thin}
   .navgroup{display:none}
   .nrow{width:auto;flex:none;white-space:nowrap}.nrow .tdot{margin-left:6px}
-  /* engagement cluster: keep it on mobile, but as a compact horizontal row that
-     sits under the nav (the verbose star-CTA blurb is the only thing dropped). */
-  .side .star-cta{display:none}
-  .side .ghbox{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;order:4;flex:1 1 100%;padding:8px 10px;border-bottom:0;border-top:1px solid var(--bd)}
-  .side .ghstar{flex:0 0 auto;padding:6px 10px}
-  .side .ghlinks{flex:0 0 auto;gap:6px}
-  .side .social{display:flex;flex:1 1 auto;gap:6px;margin-top:0;min-width:150px}
-  .side .social .soc{flex:1 1 auto}
   .foot{flex-direction:row;border-top:0;margin-left:auto;align-items:center;padding:6px 10px;gap:8px}
   .foot .langswitch{display:none}
   .content{max-width:none}
@@ -3246,8 +3200,8 @@ function buildNav(){
 // Drawer is gone; keep the name as a no-op so showTab() needn't change shape.
 function setSettingsMode(on){ SETTINGS_OPEN = on; }
 
-// Build the Portainer-style shell once, relocating the existing header/host/range/
-// star elements into the sidebar + top bar (so their markup stays untouched).
+// Build the Portainer-style shell once, relocating the existing header/host/range
+// elements into the sidebar + top bar (so their markup stays untouched).
 function mountShell(){
   const side = document.getElementById('sidebar'); if(!side) return;
   const REPO = 'https://github.com/SikamikanikoBG/homelab-monitor';
@@ -3259,23 +3213,6 @@ function mountShell(){
   const ISSUE_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0zM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0z"/></svg>';
   const COFFEE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.216 6.415l-.132-.666c-.119-.598-.388-1.163-1.001-1.379-.197-.069-.42-.098-.57-.241-.152-.143-.196-.366-.231-.572-.065-.378-.125-.756-.192-1.133-.057-.325-.102-.69-.25-.987-.195-.4-.597-.634-.996-.788a5.723 5.723 0 00-.626-.194c-1-.263-2.05-.36-3.077-.416a25.834 25.834 0 00-3.7.062c-.915.083-1.88.184-2.75.5-.318.116-.646.256-.888.501-.297.302-.393.77-.177 1.146.154.267.415.456.692.58.36.162.737.284 1.123.366 1.075.238 2.189.331 3.287.37 1.218.05 2.437.01 3.65-.118.299-.033.598-.073.896-.119.352-.054.578-.513.474-.834-.124-.383-.457-.531-.834-.473-.466.074-.96.108-1.382.146-1.177.08-2.358.082-3.536.006a22.228 22.228 0 01-1.157-.107c-.086-.01-.18-.025-.258-.036-.243-.036-.484-.08-.724-.13-.111-.027-.111-.185 0-.212h.005c.277-.06.557-.108.838-.147h.002c.131-.009.263-.032.394-.048a25.076 25.076 0 013.426-.12c.674.019 1.347.067 2.017.144l.228.031c.267.04.533.088.798.145.392.085.895.113 1.07.542.055.137.08.288.111.431l.319 1.484a.237.237 0 01-.199.284h-.003c-.037.006-.075.01-.112.015a36.704 36.704 0 01-4.743.295 37.059 37.059 0 01-4.699-.304c-.14-.017-.293-.042-.417-.06-.326-.048-.649-.108-.973-.161-.393-.065-.768-.032-1.123.161-.29.16-.527.404-.675.701-.154.316-.199.66-.267 1-.069.34-.176.707-.135 1.056.087.753.613 1.365 1.37 1.502a39.69 39.69 0 0011.343.376.483.483 0 01.535.53l-.071.697-1.018 9.907c-.041.41-.047.832-.125 1.237-.122.637-.553 1.028-1.182 1.171-.577.131-1.165.2-1.756.205-.656.004-1.31-.025-1.966-.022-.699.004-1.556-.06-2.095-.58-.475-.458-.54-1.174-.605-1.793l-.731-7.013-.322-3.094c-.037-.351-.286-.695-.678-.678-.336.015-.718.3-.678.679l.228 2.185.949 9.112c.147 1.344 1.174 2.068 2.446 2.272.742.12 1.503.144 2.257.156.966.016 1.942.053 2.892-.122 1.408-.258 2.465-1.198 2.616-2.657.34-3.332.683-6.663 1.024-9.995l.215-2.087a.484.484 0 01.39-.426c.402-.078.787-.212 1.074-.518.455-.488.546-1.124.385-1.766zm-1.478.772c-.145.137-.363.201-.578.233-2.416.359-4.866.54-7.308.46-1.748-.06-3.477-.254-5.207-.498-.17-.024-.353-.055-.47-.18-.22-.236-.111-.71-.054-.995.052-.26.152-.609.463-.646.484-.057 1.046.148 1.526.22.577.088 1.156.159 1.737.212 2.48.226 5.002.19 7.472-.14.45-.06.899-.13 1.345-.21.399-.072.84-.206 1.08.206.166.281.188.657.162.974a.544.544 0 01-.169.364zm-6.159 3.9c-.862.37-1.84.788-3.109.788a5.884 5.884 0 01-1.569-.217l.877 9.004c.065.78.717 1.38 1.5 1.38 0 0 1.243.065 1.658.065.447 0 1.786-.065 1.786-.065.783 0 1.434-.6 1.499-1.38l.94-9.95a3.996 3.996 0 00-1.322-.238c-.826 0-1.491.284-2.26.613z"/></svg>';
   side.innerHTML = '<div class="sbrand"><button type="button" class="sbrand-link" id="homeBrand" aria-label="'+I18N.t('brand.home_aria','Go to Overview')+'" title="'+I18N.t('brand.home_aria','Go to Overview')+'"><span class="logo"><img src="/static/logo.svg" alt="" width="22" height="22"></span><span class="nm">'+I18N.t('brand.name','HomeLab Monitor')+'</span></button></div>'
-    + '<div class="ghbox">'
-    +   '<a class="ghstar" id="ghstar" href="'+REPO+'" target="_blank" rel="noopener" data-i18n-attr="title:sidebar.star_title" title="Star HomeLab Monitor on GitHub — it genuinely helps the project grow">'
-    +     STAR_SVG + '<span id="ghlabel" data-i18n="sidebar.star">Star on GitHub</span>'
-    +     '<span class="cnt" id="ghcount">…</span>'
-    +     '<span class="sparkles" id="ghsparkles" aria-hidden="true"></span></a>'
-    +   '<div class="ghlinks">'
-    +     '<a href="'+REPO+'" target="_blank" rel="noopener" data-i18n-attr="title:sidebar.repo_title" title="Browse the source on GitHub">'+GH_SVG+'<span data-i18n="sidebar.repo">Repo</span></a>'
-    +     '<a href="'+REPO+'/issues/new/choose" target="_blank" rel="noopener" data-i18n-attr="title:sidebar.issue_title" title="Report a bug or request a feature">'+ISSUE_SVG+'<span data-i18n="sidebar.issue">Issue</span></a>'
-    +   '</div>'
-    +   '<div class="star-cta cta-pre" data-i18n="sidebar.cta_pre">If it helps your homelab, a ⭐ helps mine back.</div>'
-    +   '<div class="star-cta cta-post" data-i18n-html="sidebar.cta_post_html">Thanks for the star! Got an idea or a bug? <a href="'+REPO+'/issues/new/choose" target="_blank" rel="noopener">Open an issue</a>.</div>'
-    +   '<div class="social" data-i18n-attr="aria-label:sidebar.social_aria" aria-label="Community and social">'
-    +     '<a class="soc discord" href="'+DISCORD+'" target="_blank" rel="noopener" data-i18n-attr="title:sidebar.discord_title" title="Join the HomeLab Monitor community on Discord — chat, share ideas, get help">'+DISCORD_SVG+'<span data-i18n="sidebar.discord">Join the Discord</span></a>'
-    +     '<a class="soc coffee" href="'+BMC+'" target="_blank" rel="noopener" data-i18n-attr="title:sidebar.coffee_title" title="Buy me a coffee — support HomeLab Monitor and help it grow">'+COFFEE_SVG+'<span data-i18n="sidebar.coffee">Buy me a coffee</span></a>'
-    // more social links (LinkedIn, YouTube) drop in here as extra '.soc' anchors once those channels go live
-    +   '</div>'
-    + '</div>'
     + '<div class="navlist" id="navlist"></div><div class="foot" id="foot"></div>';
   const homeBrand = document.getElementById('homeBrand'); if(homeBrand) homeBrand.addEventListener('click', () => showTab('overview'));
   const ver = document.getElementById('ver'); if(ver) document.querySelector('.sbrand').appendChild(ver);
@@ -9649,48 +9586,6 @@ let _tmRz; window.addEventListener('resize',()=>{ clearTimeout(_tmRz); _tmRz=set
   if(TAB==='host') renderRamTree();
   if(TAB==='disks' && typeof renderDisksTab==='function') renderDisksTab();
 },250); });
-// One-shot GitHub star count — lazy, non-blocking, and the link still works offline.
-function fmtStars(n){ return n>=1000 ? (n/1000).toFixed(n>=10000?0:1).replace(/\.0$/,'')+'k' : ''+n; }
-fetch('https://api.github.com/repos/SikamikanikoBG/homelab-monitor')
-  .then(r=>r.ok?r.json():null)
-  .then(d=>{if(d&&typeof d.stargazers_count==='number'){const el=document.getElementById('ghcount'); if(el) el.textContent=fmtStars(d.stargazers_count);}})
-  .catch(()=>{const el=document.getElementById('ghcount'); if(el) el.textContent='★';});
-// A small one-off sparkle burst when the user clicks Star — a tasteful reward,
-// not a constant animation. (Idle pulse is CSS-only and stops once starred.)
-function burstSparkles(){
-  const host=document.getElementById('ghsparkles'); if(!host) return;
-  for(let i=0;i<9;i++){
-    const s=document.createElement('span'); s.className='spark';
-    const ang=(Math.PI*2*i/9)+(i%2?0.35:0), dist=15+(i%3)*7;
-    s.style.setProperty('--dx',(Math.cos(ang)*dist).toFixed(1)+'px');
-    s.style.setProperty('--dy',(Math.sin(ang)*dist).toFixed(1)+'px');
-    host.appendChild(s);
-    requestAnimationFrame(()=>s.classList.add('go'));
-    setTimeout(()=>s.remove(),680);
-  }
-}
-
-// Star-button state: subtle gold nudge until the user clicks Star, then quietly
-// flip to muted "✓ Starred" and never push again on this device. We can't see
-// from the browser whether they *actually* starred (would need their GitHub
-// auth), so we trust the click-through and stop nudging.
-(function(){
-  const btn = document.getElementById('ghstar');
-  if(!btn) return;
-  const lbl = document.getElementById('ghlabel');
-  if(localStorage.getItem('hl_starred') === '1'){
-    btn.classList.add('starred');
-    btn.title = "Thanks for starring HomeLab Monitor!";
-    lbl.textContent = '✓ Starred';
-  }
-  btn.addEventListener('click', () => {
-    const wasStarred = btn.classList.contains('starred');
-    localStorage.setItem('hl_starred', '1');
-    btn.classList.add('starred'); lbl.textContent = '✓ Starred';
-    btn.title = "Thanks for starring HomeLab Monitor!";
-    if(!wasStarred) burstSparkles();   // reward the first click only
-  });
-})();
 // ── Container controls (opt-in, ENABLE_CONTROLS) — local host only, the
 //    Containers tab has no remote inventory yet. ───────────────────────────────
 async function containerAction(name, action, isSelf){
