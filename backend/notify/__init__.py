@@ -1,4 +1,5 @@
 """backend/notify — alert dispatch and notification scan (Phase 3.3)."""
+import logging
 import json
 import re
 import socket
@@ -206,6 +207,7 @@ def _gpu_card_driver(host, idx):
                 best = (svc["service"], mb)
         return best
     except Exception:
+        logging.debug("GPU card attribution is unavailable", exc_info=True)
         return None
 
 
@@ -505,5 +507,4 @@ def notify_scan():
         _app.notify_uptime(s)
     except Exception as e:
         print("notify_scan uptime error:", e, flush=True)
-
 

@@ -12,9 +12,12 @@ import uuid
 
 def open_db_connection(path: str):
     """Open a SQLite connection with WAL mode and busy_timeout set."""
-    conn = sqlite3.connect(path, check_same_thread=False)
-    conn.execute("PRAGMA journal_mode=WAL")
+    conn = sqlite3.connect(path, timeout=5, check_same_thread=False)
+    # Install the lock wait policy before WAL negotiation. Two worker threads can
+    # create their first connection concurrently; without this ordering the
+    # second PRAGMA may fail immediately with ``database is locked``.
     conn.execute("PRAGMA busy_timeout=5000")
+    conn.execute("PRAGMA journal_mode=WAL")
     return conn
 
 

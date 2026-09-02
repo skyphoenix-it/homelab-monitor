@@ -46,7 +46,7 @@ One page, every box, the questions you actually have. The classics are all here 
 
 ![A run pushed from a notebook — its loss curve and the GPU power it actually used](docs/screenshots/experiment-detail.png)
 
-**"Will it fit?" — measured, not guessed.** The **Benchmark Lab** loads each of your local ollama models and sweeps a ladder of context sizes on your actual cards, recording generation & prompt tokens/sec, load time, how much spilled from VRAM into system RAM, and the **largest context that still fits fully in VRAM** — the cap worth setting. Pick which GPU(s) to test (via a throwaway pinned ollama container — your main one is never touched), overlay stored runs to compare cards, and every run comes back with the energy it burned and what it cost. Results are stored: benchmark once, re-run only when something changes.
+**"How fast is this exact runtime?" — measured, not guessed.** The **Benchmark Lab** supports legacy Ollama, llama-swap and credential-free OpenAI-compatible targets. It records warm-up plus repeated measurements, TTFT, exact token throughput when the runtime exposes token counts, stability statistics, runtime/hardware provenance and nullable energy/residency evidence. Ollama can sweep per-request contexts; fixed-runtime targets are labelled as such and never pretend to have measured a context ladder or VRAM-fit ceiling. Results are stored under an exact `target:model` identity for later comparison.
 
 ![The Benchmark Lab — a sortable leaderboard of your models with tokens/sec, VRAM fit and recommended context, plus a context-sweep chart](docs/screenshots/benchmark-lab.png)
 
@@ -81,7 +81,11 @@ Set these under `environment:` in `docker-compose.yml` (all optional):
 | `PORT` | `9800` | Dashboard port |
 | `MCP_PORT` | `9810` | Port for the built-in read-only MCP server |
 | `ENABLE_MCP` | `1` | Set `0` to run the dashboard without the MCP server |
-| `ENABLE_CONTROLS` | `1` | Set `0` to remove the start/stop/restart buttons from the Containers and Services tabs |
+| `BENCH_ENABLED` | `true` | Set `false` to disable active generation from the Benchmark Lab |
+| `BENCH_TARGETS_FILE` | `/data/benchmark-targets.json` | Credential-free target manifest. If absent, the legacy Ollama configuration is synthesized for backward compatibility |
+| `BENCH_ALLOW_REMOTE_TARGETS` | `0` | Explicit opt-in for LAN/remote target URLs; remote entries must still declare `billing: "local"` |
+| `AGENTTEAM_URL` | `http://127.0.0.1:4310` | Optional credential-free loopback URL for AgentTeam runtime profiles, serving state, activity and exact task routes on the **AI Models** tab |
+| `ENABLE_CONTROLS` | `1` | Set `0` to disable write actions in Containers, Services and AgentTeam model operations while preserving their live read-only views |
 | `ALLOW_SELF_UPDATE` | `1` | Set `0` to disable in-app updating |
 | `WATCH_CONTAINERS` | — | Extra containers to scan for OOM (comma-separated) |
 | `WATCH_SERVICES` | — | systemd units to always show, even vendor ones (comma-separated) |
@@ -91,6 +95,8 @@ Set these under `environment:` in `docker-compose.yml` (all optional):
 | `DB_PATH` | `/data/gpu.db` | Where history is stored inside the container |
 | `HOST_ROOT` | `/rootfs` | Mount point of the read-only host root |
 | `DOCKER_SOCK` | `/var/run/docker.sock` | Docker socket to read containers from |
+
+When AgentTeam is available, **AI Models** provides four native subsections: Overview, Advisor, Operations, and Library. Advisor shows official task-fit recommendations and separate HomeLab performance evidence; routes change only after explicit confirmation. Operations mirrors AgentTeam's persistent queue, maintenance locks, active-session blockers, and exact measured capacity states. HomeLab never stores router credentials or invents missing quality/capacity data.
 
 History lives in `./data/gpu.db` (a bind mount), so it survives restarts and upgrades. Alerts, the systemd D-Bus mount, and per-server tuning → [**Configuration docs**](https://sikamikanikobg.github.io/homelab-monitor/configuration/).
 

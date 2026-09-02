@@ -45,8 +45,8 @@ class TestTopProcesses(unittest.TestCase):
         self.assertIsNotNone(r)
         py = next(x for x in r["by_mem"] if x["name"] == "python")
         self.assertEqual(py["count"], 2)                       # 2 workers collapsed
-        self.assertEqual(py["mem_mb"], round(2 * 256 * 4 / 1024))   # 2 MB
-        # ollama (1024 pages = 4 MB) tops the RAM column over python (2 MB)
+        self.assertEqual(py["mem_mb"], round(2 * 256 * app._PROC_PAGE_KB / 1024))
+        # ollama has twice as many pages as the aggregated python workers.
         self.assertEqual(r["by_mem"][0]["name"], "ollama")
 
     def test_first_scan_has_zero_cpu(self):

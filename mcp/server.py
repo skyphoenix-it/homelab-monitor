@@ -213,13 +213,13 @@ def get_costs(range: str = "7d", host: str = "") -> dict:
 
 @mcp.tool()
 @_track
-def get_entity_cost(name: str, kind: str = "", range: str = "7d") -> dict:
+def get_entity_cost(name: str, entity_kind: str = "", range: str = "7d") -> dict:
     """Cost drill-down for one process/container/service/model by `name` (use a
-    `kind`/`name` pair from `get_costs`' breakdown; `kind` is optional). Returns its
+    `entity_kind`/`name` pair from `get_costs`' breakdown; `entity_kind` is optional). Returns its
     `energy_kwh`, `cost`, `avg_w`/`peak_w` and resource use over `range`. Answers
     "what did *this* model or container cost me?".
     """
-    return hc.get_entity_cost(name, kind, range)
+    return hc.get_entity_cost(name, entity_kind, range)
 
 
 @mcp.tool()
@@ -248,25 +248,23 @@ def get_experiment(run_id: str) -> dict:
 
 @mcp.tool()
 @_track
-def get_benchmarks(range: str = "30d", model: str = "") -> dict:
+def get_benchmarks(range: str = "30d", model: str = "", target_id: str = "") -> dict:
     """LLM Benchmark Lab results (the Benchmarks tab) — stored, rerunnable
-    benchmarks of the host's local models. Each run measures one model across a
-    context-size ladder: generation & prompt tokens/sec, load time, the VRAM↔RAM
-    split (how much spilled to system RAM), the largest context that still fits
-    fully in VRAM (the recommended cap), a fit verdict, and the energy/cost it
-    burned. Optionally filter by `model`. Answers "which local model is fastest
-    here, what fits in VRAM, and what context size should I cap it to?".
+    benchmarks of the host's configured local targets. Results expose exact
+    target/model identity, adapter/runtime, context and timing modes, repetition
+    statistics, hardware evidence, and nullable energy/VRAM metrics. Optionally
+    filter by exact `model` and/or `target_id`.
     """
-    return hc.get_benchmarks(range, model)
+    return hc.get_benchmarks(range, model, target_id)
 
 
 @mcp.tool()
 @_track
 def get_benchmark(run_id: str) -> dict:
     """Full detail for one benchmark run by `run_id` (from `get_benchmarks`): every
-    measured point per context size — tokens/sec, load time, VRAM/RAM-offload, fit
-    verdict and which GPU the weights landed on — plus the derived summary. An
-    unknown id returns an HTTP 404 error.
+    measured point plus raw warm-up/measured repetitions, errors, timing metadata,
+    hardware and target snapshots, and calculation provenance. An unknown id
+    returns an HTTP 404 error.
     """
     return hc.get_benchmark(run_id)
 

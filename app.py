@@ -138,6 +138,7 @@ from backend.api.uptime_api import bp as _uptime_api_bp
 from backend.api.hosts_api import bp as _hosts_api_bp
 from backend.api.integrations import bp as _integrations_bp
 from backend.api.benchmarks import bp as _benchmarks_bp
+from backend.api.agentteam import bp as _agentteam_bp
 app.register_blueprint(_system_bp)
 app.register_blueprint(_gpu_bp)
 app.register_blueprint(_gpu_cockpit_bp)
@@ -147,6 +148,7 @@ app.register_blueprint(_uptime_api_bp)
 app.register_blueprint(_hosts_api_bp)
 app.register_blueprint(_integrations_bp)
 app.register_blueprint(_benchmarks_bp)
+app.register_blueprint(_agentteam_bp)
 
 # ── Prometheus gauges (defined once at module level) ──────────────────────────
 _GAUGES: dict = {}
@@ -375,15 +377,32 @@ CREATE TABLE IF NOT EXISTS bench_runs(
   family TEXT, param_size TEXT, quant TEXT, size_bytes INTEGER,
   status TEXT NOT NULL, config TEXT, summary TEXT, gpu TEXT, error TEXT,
   created_at INTEGER NOT NULL, started_at INTEGER, ended_at INTEGER,
-  energy_kwh REAL, cost REAL, avg_w REAL);
+  energy_kwh REAL, cost REAL, avg_w REAL,
+  target_id TEXT, adapter_type TEXT, model_display_name TEXT,
+  context_mode TEXT, timing_source TEXT, target_snapshot TEXT,
+  hardware_snapshot TEXT, provenance TEXT, runtime_version TEXT,
+  harness_version TEXT, benchmark_mode TEXT, repetitions INTEGER,
+  peak_w REAL);
 CREATE TABLE IF NOT EXISTS bench_points(
   run_id TEXT NOT NULL, ctx INTEGER, num_gpu INTEGER,
   gen_tps REAL, prompt_tps REAL, load_ms REAL, ttft_ms REAL, total_ms REAL,
   eval_count INTEGER, prompt_eval_count INTEGER,
   vram_mb REAL, ram_offload_mb REAL, total_size_mb REAL, gpu_fraction REAL,
-  fit TEXT, gpus TEXT, ok INTEGER, err TEXT);
+  fit TEXT, gpus TEXT, ok INTEGER, err TEXT,
+  char_per_s REAL, timing_source TEXT, stats TEXT, context_mode TEXT);
+CREATE TABLE IF NOT EXISTS bench_repetitions(
+  run_id TEXT NOT NULL, point_index INTEGER NOT NULL DEFAULT 0,
+  repetition INTEGER NOT NULL, phase TEXT NOT NULL,
+  ctx INTEGER, ok INTEGER NOT NULL, error TEXT,
+  gen_tps REAL, prompt_tps REAL, char_per_s REAL,
+  load_ms REAL, ttft_ms REAL, total_ms REAL,
+  generated_tokens INTEGER, prompt_tokens INTEGER,
+  timing_source TEXT, raw_timing TEXT,
+  started_at REAL, ended_at REAL,
+  PRIMARY KEY(run_id, point_index, repetition, phase));
 CREATE INDEX IF NOT EXISTS idx_bench_points_run ON bench_points(run_id);
 CREATE INDEX IF NOT EXISTS idx_bench_runs_model ON bench_runs(model, created_at);
+CREATE INDEX IF NOT EXISTS idx_bench_repetitions_run ON bench_repetitions(run_id, point_index, repetition);
 """
 # cpu_power/dram_power: measured CPU package / DRAM watts via RAPL (#costs). NULL when unavailable.
 _SAMPLE_MIGRATIONS = ("cpu REAL", "ram_used REAL", "ram_total REAL", "load1 REAL", "ctemp REAL",
@@ -415,13 +434,32 @@ _PROC_MIGRATIONS = ("host TEXT NOT NULL DEFAULT 'local'",)
 # exist. Both the raw table and the rollup gain it.
 _COLUMN_MIGRATIONS = (("host_samples", "gpu_temp REAL"),
                       ("host_samples_1h", "gpu_temp REAL"),
-                      ("gpu_samples_1h", "fan_cnt INTEGER DEFAULT 0"))
+                      ("gpu_samples_1h", "fan_cnt INTEGER DEFAULT 0"),
+                      ("bench_runs", "target_id TEXT"),
+                      ("bench_runs", "adapter_type TEXT"),
+                      ("bench_runs", "model_display_name TEXT"),
+                      ("bench_runs", "context_mode TEXT"),
+                      ("bench_runs", "timing_source TEXT"),
+                      ("bench_runs", "target_snapshot TEXT"),
+                      ("bench_runs", "hardware_snapshot TEXT"),
+                      ("bench_runs", "provenance TEXT"),
+                      ("bench_runs", "runtime_version TEXT"),
+                      ("bench_runs", "harness_version TEXT"),
+                      ("bench_runs", "benchmark_mode TEXT"),
+                      ("bench_runs", "repetitions INTEGER"),
+                      ("bench_runs", "peak_w REAL"),
+                      ("bench_points", "char_per_s REAL"),
+                      ("bench_points", "timing_source TEXT"),
+                      ("bench_points", "stats TEXT"),
+                      ("bench_points", "context_mode TEXT"))
 # Indexes that cover columns added by the migrations above. They cannot live in
 # _DB_SCHEMA: executescript runs BEFORE the ALTERs, so on an existing database
 # the column wouldn't exist yet and the whole script would fail.
 _POST_MIGRATION_INDEXES = (
     "CREATE INDEX IF NOT EXISTS idx_gpus_host_ts ON gpu_samples(host, ts)",
     "CREATE INDEX IF NOT EXISTS idx_proc_host_ts ON proc(host, ts)",
+    "CREATE INDEX IF NOT EXISTS idx_bench_runs_target_model ON bench_runs(target_id, model, created_at)",
+    "CREATE INDEX IF NOT EXISTS idx_bench_repetitions_run ON bench_repetitions(run_id, point_index, repetition)",
 )
 
 def _data_dir():
@@ -5686,6 +5724,18 @@ def _amd_enrich_card(g, dev):
 _DRM_UNITS = {"": 1, "KiB": 1024, "MiB": 1048576, "GiB": 1073741824, "TiB": 1099511627776}
 _DRM_MAJOR = 226        # /dev/dri/* — char-major-226, Documentation/admin-guide/devices.txt
 
+def _device_major(rdev):
+    """Return a portable major number for a stat ``st_rdev`` value.
+
+    Darwin exposes some synthetic Linux device numbers as signed 32-bit values;
+    passing a negative value directly to ``os.major`` raises ``OverflowError``.
+    Normalising only that representation keeps native positive device numbers
+    unchanged and makes fixture-driven tests behave like the Linux host.
+    """
+    if rdev < 0:
+        rdev &= 0xffffffff
+    return os.major(rdev)
+
 def _fdinfo_bytes(val):
     """DRM fdinfo memory value ('326612 KiB', '4 MiB') → bytes. 0 when the field is
     absent or malformed.
@@ -5778,7 +5828,7 @@ def amd_fdinfo_procs(proc_root="/proc"):
         devs = {}      # pdev -> [vram bytes, gtt bytes]
         for fd in fds:
             rdev = _drm_fd_rdev(proc_root, pid, fd)
-            if rdev is not None and os.major(rdev) != _DRM_MAJOR:
+            if rdev is not None and _device_major(rdev) != _DRM_MAJOR:
                 continue                       # cheap reject; None = read fdinfo anyway
             try:
                 with open(os.path.join(proc_root, pid, "fdinfo", fd)) as f:
@@ -7372,7 +7422,8 @@ def _public_monitors(now):
 def _public_monitors_summary(monitors):
     return {"total": len(monitors),
             "up": sum(1 for m in monitors if m["state"] == "up"),
-            "down": sum(1 for m in monitors if m["state"] == "down")}
+            "down": sum(1 for m in monitors if m["state"] == "down"),
+            "maintenance": sum(1 for m in monitors if m.get("in_maintenance"))}
 
 def _public_incident_feed(monitors, now, days=14, cap=25):
     """Recent incidents across all public components, tagged with the service
@@ -7460,6 +7511,10 @@ def _public_status_detail(cid, now):
     return {
         "id": check["id"], "label": check["label"], "type": check["type"],
         "host": _public_monitor_host(check),
+        "in_maintenance": (
+            _in_maintenance("uptime", check["id"])
+            or _in_maintenance("uptime", check.get("label", ""))
+        ),
         "state": s["state"], "last_latency_ms": s["last_latency_ms"],
         "last_checked": s["last_checked"], "interval_sec": check["interval_sec"],
         "up_since": _uptime_up_since(rows90),
@@ -7480,11 +7535,11 @@ def _public_overall_status(cards, monitors):
     """ok only when every overview card is ok and no public monitor is down;
     crit if a monitor is down; maintenance if nothing is down but something
     is covered by an active maintenance window; warn otherwise."""
-    if any(m["state"] == "down" for m in monitors):
+    if any(m["state"] == "down" and not m.get("in_maintenance") for m in monitors):
         return "crit"
+    if any(m.get("in_maintenance") for m in monitors):
+        return "maintenance"
     if all(c.get("status") == "ok" for c in cards):
-        if any(m.get("in_maintenance") for m in monitors):
-            return "maintenance"
         return "ok"
     return "warn"
 

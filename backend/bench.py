@@ -17,6 +17,8 @@ Measured per (model × context-size × gpu-layers):
   • which physical GPU the weights landed on (nvidia-smi mem.used delta)
   • power / energy / cost for the run window (priced by the cost engine)
 """
+import math
+import statistics
 import time
 
 # Context sizes we sweep by default (tokens). Filtered to <= the model's native
@@ -127,7 +129,237 @@ def parse_generate_timing(resp):
         "total_ms": ns_ms("total_duration"),
         "eval_count": d.get("eval_count"),
         "prompt_eval_count": d.get("prompt_eval_count"),
+        "timing_source": "ollama-native",
+        "raw_timing": {k: d.get(k) for k in (
+            "load_duration", "prompt_eval_count", "prompt_eval_duration",
+            "eval_count", "eval_duration", "total_duration") if k in d},
     }
+
+
+def extract_timing_metadata(payload):
+    """Keep only provider timing/usage evidence required to audit metrics."""
+    if not isinstance(payload, dict):
+        return {}
+    out = {}
+    for key in ("timings", "usage", "tokens_predicted", "tokens_evaluated",
+                "generation_settings", "model"):
+        value = payload.get(key)
+        if value is not None:
+            out[key] = value
+    return out
+
+
+def _number(value):
+    return float(value) if isinstance(value, (int, float)) and math.isfinite(value) else None
+
+
+def parse_openai_timing(payload, generated_text, ttft_ms, total_ms):
+    """Derive truthful OpenAI/llama.cpp timing without word-count token guesses.
+
+    llama.cpp native timing wins when internally consistent. Otherwise an exact
+    usage token count may be divided by the client-observed generation window.
+    If neither source exposes exact tokens, token throughput stays unavailable
+    and a separately-labelled characters/second value is returned.
+    """
+    data = payload if isinstance(payload, dict) else {}
+    timings = data.get("timings") if isinstance(data.get("timings"), dict) else {}
+    usage = data.get("usage") if isinstance(data.get("usage"), dict) else {}
+    predicted_n = _number(timings.get("predicted_n"))
+    predicted_ms = _number(timings.get("predicted_ms"))
+    predicted_per_second = _number(timings.get("predicted_per_second"))
+    prompt_n = _number(timings.get("prompt_n"))
+    prompt_ms = _number(timings.get("prompt_ms"))
+    prompt_per_second = _number(timings.get("prompt_per_second"))
+    completion_tokens = _number(usage.get("completion_tokens"))
+    prompt_tokens = _number(usage.get("prompt_tokens"))
+
+    gen_tps = prompt_tps = None
+    timing_source = "unavailable"
+    generated_tokens = (int(predicted_n) if predicted_n is not None and predicted_n >= 0
+                        else (int(completion_tokens) if completion_tokens is not None and
+                              completion_tokens >= 0 else None))
+    if predicted_n is not None and predicted_n >= 2 and predicted_per_second and predicted_per_second > 0:
+        gen_tps = round(predicted_per_second, 3)
+        timing_source = "llama.cpp-native"
+    elif (predicted_n is not None and predicted_n >= 2 and predicted_ms and
+          predicted_ms >= 1.0):
+        # Older llama.cpp builds may omit predicted_per_second.  Derive it only
+        # from a meaningful multi-token window: some builds report 0.001 ms for
+        # a one-token completion, which would fabricate a million tok/s.
+        gen_tps = round(predicted_n / (predicted_ms / 1000.0), 3)
+        generated_tokens = int(predicted_n)
+        timing_source = "llama.cpp-native"
+    elif completion_tokens is not None and completion_tokens >= 2 and total_ms and total_ms > 0:
+        duration_ms = total_ms - (ttft_ms or 0)
+        if duration_ms < 1.0:
+            duration_ms = total_ms
+        if duration_ms >= 1.0:
+            gen_tps = round(completion_tokens / (duration_ms / 1000.0), 3)
+            timing_source = "client-stream" if ttft_ms is not None else "client-total"
+    if prompt_n is not None and prompt_n >= 0 and prompt_per_second and prompt_per_second > 0:
+        prompt_tps = round(prompt_per_second, 3)
+        prompt_tokens = int(prompt_n)
+    elif prompt_n is not None and prompt_n >= 0 and prompt_ms and prompt_ms > 0:
+        prompt_tps = round(prompt_n / (prompt_ms / 1000.0), 3)
+        prompt_tokens = int(prompt_n)
+    elif prompt_tokens is not None:
+        prompt_tokens = int(prompt_tokens)
+
+    text = generated_text if isinstance(generated_text, str) else ""
+    char_per_s = None
+    if gen_tps is None and text and total_ms and total_ms > 0:
+        duration_ms = total_ms - (ttft_ms or 0)
+        if duration_ms < 1.0:
+            duration_ms = total_ms
+        if duration_ms >= 1.0:
+            char_per_s = round(len(text) / (duration_ms / 1000.0), 3)
+            timing_source = "client-stream" if ttft_ms is not None else "client-total"
+    load_ms = _number(timings.get("load_ms"))
+    return {
+        "gen_tps": gen_tps,
+        "prompt_tps": prompt_tps,
+        "char_per_s": char_per_s,
+        "load_ms": round(load_ms, 3) if load_ms is not None else None,
+        "ttft_ms": round(ttft_ms, 3) if ttft_ms is not None else None,
+        "total_ms": round(total_ms, 3) if total_ms is not None else None,
+        "eval_count": generated_tokens,
+        "prompt_eval_count": prompt_tokens,
+        "generated_tokens": generated_tokens,
+        "prompt_tokens": prompt_tokens,
+        "generated_characters": len(text),
+        "timing_source": timing_source,
+    }
+
+
+def metric_stats(values):
+    """Median/min/max/p95/CV for finite measurements; p95 needs >=2 values."""
+    vals = sorted(float(v) for v in values
+                  if isinstance(v, (int, float)) and math.isfinite(v))
+    if not vals:
+        return {"count": 0, "median": None, "min": None, "max": None,
+                "p95": None, "cv": None}
+    p95 = None
+    if len(vals) >= 2:
+        rank = 0.95 * (len(vals) - 1)
+        lo, hi = int(math.floor(rank)), int(math.ceil(rank))
+        p95 = vals[lo] if lo == hi else vals[lo] + (vals[hi] - vals[lo]) * (rank - lo)
+    mean = statistics.fmean(vals)
+    cv = (statistics.pstdev(vals) / mean) if len(vals) >= 2 and mean else None
+    return {
+        "count": len(vals),
+        "median": round(statistics.median(vals), 3),
+        "min": round(vals[0], 3),
+        "max": round(vals[-1], 3),
+        "p95": round(p95, 3) if p95 is not None else None,
+        "cv": round(cv, 4) if cv is not None else None,
+    }
+
+
+def aggregate_repetitions(repetitions):
+    successful = [r for r in repetitions if r.get("ok")]
+    metrics = {}
+    for key in ("gen_tps", "prompt_tps", "char_per_s", "load_ms", "ttft_ms", "total_ms"):
+        metrics[key] = metric_stats([r.get(key) for r in successful])
+    return {
+        "successful": len(successful),
+        "failed": len(repetitions) - len(successful),
+        "count": len(repetitions),
+        "metrics": metrics,
+        "timing_sources": sorted({r.get("timing_source") for r in successful if r.get("timing_source")}),
+    }
+
+
+def run_fixed_benchmark(model, cfg, generate_fn, on_point=None,
+                        on_repetition=None, should_cancel=None,
+                        context_mode="fixed-runtime", runtime_context=None):
+    """Warm then repeatedly measure one fixed-runtime OpenAI-compatible target."""
+    repetitions = max(1, min(20, int(cfg.get("repetitions") or 3)))
+    gen_tokens = max(1, int(cfg.get("gen_tokens") or DEFAULT_GEN_TOKENS))
+    requested_prompt_tokens = max(1, int(cfg.get("prompt_tokens") or DEFAULT_PROMPT_TOKENS))
+    prompt = build_prompt(requested_prompt_tokens)
+    measured = []
+
+    if not (should_cancel and should_cancel()):
+        try:
+            warm = generate_fn(model, "warm up", min(gen_tokens, 16))
+            warm_row = dict(warm or {})
+            warm_row.update({"phase": "warmup", "repetition": 0,
+                             "ok": bool((warm or {}).get("gen_tps") is not None or
+                                        (warm or {}).get("char_per_s") is not None),
+                             "err": None, "ctx": runtime_context})
+        except Exception as exc:
+            warm_row = {"phase": "warmup", "repetition": 0, "ok": False,
+                        "err": _friendly_err(str(exc)), "ctx": runtime_context}
+        if on_repetition:
+            on_repetition(warm_row)
+
+    for index in range(1, repetitions + 1):
+        if should_cancel and should_cancel():
+            break
+        try:
+            result = dict(generate_fn(model, prompt, gen_tokens) or {})
+            ok = (result.get("gen_tps") is not None or result.get("char_per_s") is not None)
+            row = dict(result)
+            row.update({"phase": "measured", "repetition": index, "ok": ok,
+                        "err": None if ok else "exact token timing and generated content were unavailable",
+                        "ctx": runtime_context,
+                        "requested_prompt_tokens": requested_prompt_tokens,
+                        "prompt_characters": len(prompt),
+                        "requested_gen_tokens": gen_tokens})
+        except Exception as exc:
+            row = {"phase": "measured", "repetition": index, "ok": False,
+                   "err": _friendly_err(str(exc)), "ctx": runtime_context,
+                   "requested_prompt_tokens": requested_prompt_tokens,
+                   "prompt_characters": len(prompt),
+                   "requested_gen_tokens": gen_tokens}
+        measured.append(row)
+        if on_repetition:
+            on_repetition(row)
+
+    stats = aggregate_repetitions(measured)
+    med = stats["metrics"]
+    point = {
+        "ctx": runtime_context, "num_gpu": None,
+        "gen_tps": med["gen_tps"]["median"],
+        "prompt_tps": med["prompt_tps"]["median"],
+        "char_per_s": med["char_per_s"]["median"],
+        "load_ms": med["load_ms"]["median"],
+        "ttft_ms": med["ttft_ms"]["median"],
+        "total_ms": med["total_ms"]["median"],
+        "eval_count": None, "prompt_eval_count": None,
+        "vram_mb": None, "ram_offload_mb": None, "total_size_mb": None,
+        "gpu_fraction": None, "fit": None, "gpus": [],
+        "ok": stats["successful"] > 0,
+        "err": (None if stats["successful"] else
+                next((r.get("err") for r in measured if r.get("err")), "all repetitions failed")),
+        "oom": any(_is_oom(r.get("err")) for r in measured),
+        "timing_source": (stats["timing_sources"][0] if len(stats["timing_sources"]) == 1
+                          else ("mixed" if stats["timing_sources"] else "unavailable")),
+        "stats": stats,
+        "context_mode": context_mode,
+    }
+    if on_point:
+        on_point(point)
+    summary = {
+        "best_gen_tps": point["gen_tps"],
+        "best_prompt_tps": point["prompt_tps"],
+        "characters_per_second": point["char_per_s"],
+        "best_ctx": runtime_context,
+        "min_load_ms": point["load_ms"],
+        "max_fit_ctx": None,
+        "recommended_ctx": None,
+        "fit": None,
+        "vram_mb": None,
+        "ram_offload_mb": None,
+        "total_size_mb": None,
+        "points": 1,
+        "ok_points": 1 if point["ok"] else 0,
+        "context_mode": context_mode,
+        "runtime_context": runtime_context,
+        "timing_source": point["timing_source"],
+        "repetitions": stats,
+    }
+    return [point], summary
 
 
 def classify_fit(size, size_vram):
@@ -270,7 +502,7 @@ def summarize(points, native_ctx=None):
 # ── orchestration (I/O injected) ─────────────────────────────────────────────
 def run_model_benchmark(model, cfg, generate_fn, ps_fn, smi_fn,
                         on_point=None, should_cancel=None, sleep_fn=None,
-                        meta=None):
+                        meta=None, on_repetition=None):
     """Benchmark one model across its context ladder. All external effects are
     injected:
       generate_fn(model, prompt, num_ctx, num_predict, num_gpu, keep_alive) -> resp dict
@@ -288,6 +520,7 @@ def run_model_benchmark(model, cfg, generate_fn, ps_fn, smi_fn,
     native = meta.get("ctx")
     ctx_list = plan_ctx_list(cfg.get("ctx_list"), native)
     gen_tokens = int(cfg.get("gen_tokens") or DEFAULT_GEN_TOKENS)
+    repetitions = max(1, min(20, int(cfg.get("repetitions") or 1)))
     prompt = build_prompt(cfg.get("prompt_tokens") or DEFAULT_PROMPT_TOKENS)
     num_gpu = cfg.get("num_gpu")  # None -> ollama auto; int -> forced layer count
     points = []
@@ -304,10 +537,46 @@ def run_model_benchmark(model, cfg, generate_fn, ps_fn, smi_fn,
             warm = parse_generate_timing(generate_fn(model, "warm up", ctx, 8, num_gpu, "5m"))
             if should_cancel and should_cancel():
                 break
-            # Measured run — model already resident, so gen/prompt tok/s and a
-            # steady-state TTFT come from here (its own load_ms is ~0).
-            resp = generate_fn(model, prompt, ctx, gen_tokens, num_gpu, "5m")
-            timing = parse_generate_timing(resp)
+            if on_repetition:
+                warm_row = dict(warm)
+                warm_row.update({"phase": "warmup", "repetition": 0, "ctx": ctx,
+                                 "ok": True, "err": None})
+                on_repetition(warm_row)
+            # Measured runs — model already resident, so throughput and a
+            # steady-state TTFT come from provider-native timing.
+            measured = []
+            for rep in range(1, repetitions + 1):
+                if should_cancel and should_cancel():
+                    break
+                try:
+                    resp = generate_fn(model, prompt, ctx, gen_tokens, num_gpu, "5m")
+                    timing = parse_generate_timing(resp)
+                    row = dict(timing)
+                    row.update({"phase": "measured", "repetition": rep, "ctx": ctx,
+                                "ok": timing.get("gen_tps") is not None,
+                                "err": None if timing.get("gen_tps") is not None else "no timing returned"})
+                except Exception as exc:
+                    row = {"phase": "measured", "repetition": rep, "ctx": ctx,
+                           "ok": False, "err": _friendly_err(str(exc)),
+                           "oom": _is_oom(str(exc)), "timing_source": "ollama-native"}
+                measured.append(row)
+                if on_repetition:
+                    on_repetition(row)
+                if row.get("oom"):
+                    break
+            stats = aggregate_repetitions(measured)
+            timing = {
+                "gen_tps": stats["metrics"]["gen_tps"]["median"],
+                "prompt_tps": stats["metrics"]["prompt_tps"]["median"],
+                "char_per_s": None,
+                "load_ms": stats["metrics"]["load_ms"]["median"],
+                "ttft_ms": stats["metrics"]["ttft_ms"]["median"],
+                "total_ms": stats["metrics"]["total_ms"]["median"],
+                "eval_count": next((r.get("eval_count") for r in measured if r.get("eval_count") is not None), None),
+                "prompt_eval_count": next((r.get("prompt_eval_count") for r in measured if r.get("prompt_eval_count") is not None), None),
+                "timing_source": "ollama-native",
+                "stats": stats,
+            }
             after = parse_smi_gpus(smi_fn() if smi_fn else "")
             resident = resident_for(ps_fn() if ps_fn else {}, model) or {}
             landed = attribute_gpu(before, after)
@@ -322,7 +591,8 @@ def run_model_benchmark(model, cfg, generate_fn, ps_fn, smi_fn,
                 "gpu_fraction": resident.get("gpu_fraction"),
                 "fit": resident.get("fit"),
                 "gpus": landed,
-                "ok": bool(timing.get("gen_tps")),
+                "ok": stats["successful"] > 0,
+                "oom": any(r.get("oom") for r in measured),
             })
             if not point["ok"] and point["err"] is None:
                 point["err"] = "no timing returned"
@@ -343,18 +613,28 @@ def run_model_benchmark(model, cfg, generate_fn, ps_fn, smi_fn,
         sleep(0.2)
 
     summary = summarize(points, native)
+    summary["context_mode"] = "per-request-configurable"
+    summary["timing_source"] = "ollama-native"
+    best_point = next((p for p in points if p.get("ctx") == summary.get("best_ctx")), None)
+    summary["repetitions"] = ((best_point or {}).get("stats") or {
+        "requested": repetitions, "successful": 0, "failed": repetitions,
+        "metrics": {}, "timing_sources": ["ollama-native"],
+    })
     return points, summary
 
 
 def _is_oom(msg):
     """True when ollama's error indicates it couldn't allocate the KV cache."""
     m = (msg or "").lower()
-    return "500" in m or "internal server error" in m or "out of memory" in m or "cannot allocate" in m
+    markers = ("out of memory", "cannot allocate", "failed to allocate",
+               "cuda error: out of memory", "vk_error_out_of_device_memory",
+               "kv cache" , "not enough memory")
+    return any(marker in m for marker in markers)
 
 
 def _friendly_err(msg):
     """Map ollama's opaque allocation failure to something a human can act on."""
     m = (msg or "")[:200]
     if _is_oom(m):
-        return "context too large for available memory — ollama couldn't allocate the KV cache"
+        return "context too large for available memory — the runtime could not allocate it"
     return m

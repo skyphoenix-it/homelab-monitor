@@ -464,21 +464,21 @@ def get_experiment(run_id):
     return _get("/api/runs/" + urllib.parse.quote(str(run_id)))
 
 
-def get_benchmarks(range="30d", model=""):
+def get_benchmarks(range="30d", model="", target_id=""):
     """LLM Benchmark Lab results (the Benchmarks tab) — stored, rerunnable
-    benchmarks of the host's local models. Optionally filter by `model`.
+    benchmarks of the host's local models. Optionally filter by exact `model`
+    and/or `target_id`.
 
-    Returns one row per benchmark run (a model measured across a context-size
-    ladder): `id`, `model`, `family`/`param_size`/`quant`/`size_gb`, `status`,
-    `created_at`, `duration`, and a `summary` with `best_gen_tps`,
-    `best_prompt_tps`, `min_load_ms`, `max_fit_ctx` (largest context that stays
-    fully in VRAM), `recommended_ctx`, `fit` (vram/partial/cpu), `vram_mb`,
-    `ram_offload_mb`, plus `energy_kwh`/`cost`. Answers "which local model is
-    fastest here, what actually fits in VRAM, and what context should I cap it to?".
+    Each row includes namespaced target/model identity, adapter/runtime,
+    context mode, timing provenance, repetition statistics, hardware snapshot,
+    and nullable energy/VRAM metrics. Fixed-runtime targets never claim a
+    context sweep or VRAM-fit result.
     """
     q = "?range=" + urllib.parse.quote(str(range))
     if model:
         q += "&model=" + urllib.parse.quote(str(model))
+    if target_id:
+        q += "&target_id=" + urllib.parse.quote(str(target_id))
     d = _get("/api/bench" + q)
     runs = d.get("runs") or []
     return {
@@ -492,10 +492,10 @@ def get_benchmarks(range="30d", model=""):
 
 def get_benchmark(run_id):
     """Full detail for one benchmark run by `run_id` (from `get_benchmarks`): every
-    measured point across the context ladder — `ctx`, `gen_tps`, `prompt_tps`,
-    `load_ms`, `ttft_ms`, `vram_mb`, `ram_offload_mb`, `fit`, and which GPU the
-    weights landed on — plus the derived `summary`. An unknown id surfaces as an
-    HTTP 404 error.
+    measured point plus raw warm-up/measured repetitions, exact errors, provider
+    timing evidence, immutable target/runtime/hardware snapshots and calculation
+    provenance. Unsupported measurements remain null with their reason. An
+    unknown id surfaces as an HTTP 404 error.
     """
     return _get("/api/bench/" + urllib.parse.quote(str(run_id)))
 
