@@ -55,6 +55,16 @@ def _openai_models(*ports):
         return []
     return fn
 
+def probe_litellm(ip):
+    """LiteLLM may protect `/v1/models` with a proxy key.  Its unauthenticated
+    liveness endpoint is enough to identify the proxy without generating a
+    stream of avoidable 401s in the LiteLLM logs.  The proxy does not expose a
+    credential-free catalogue, so return a truthful service sentinel instead
+    of inventing downstream model names."""
+    if _http_json(ip, 4000, "/health/liveliness") is not None:
+        return [("LiteLLM proxy", None, None, None)]
+    return []
+
 def probe_tgi(ip):
     """HF Text-Generation-Inference / Text-Embeddings-Inference: `GET /info` → model_id."""
     d = _http_json(ip, 80, "/info") or _http_json(ip, 3000, "/info") or _http_json(ip, 8080, "/info")
@@ -189,7 +199,7 @@ PROBES = [
     ("ramalama",                   _openai_models(8080, 8000)),
     ("nexa",                       _openai_models(8000)),
     ("openllm",                    _openai_models(3000, 8000)),
-    ("litellm",                    _openai_models(4000)),
+    ("litellm",                    probe_litellm),
     ("gpustack",                   _openai_models(80, 8080)),
     ("cortex",                     _openai_models(39281, 1337)),
     ("janhq",                      _openai_models(1337)),

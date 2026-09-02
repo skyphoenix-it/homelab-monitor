@@ -1,6 +1,10 @@
 services:
   homelab-monitor:
-    image: homelab-monitor-personal:local
+    image: ${HOMELAB_MONITOR_IMAGE:-homelab-monitor-personal:local}
     environment:
       ALLOW_SELF_UPDATE: "0"
       CHECK_UPDATES: "false"
+      BENCH_ENABLED: "true"
+      BENCH_TARGETS_FILE: "/data/benchmark-targets.json"
+      BENCH_ALLOW_REMOTE_TARGETS: "0"
+      AGENTTEAM_URL: "http://127.0.0.1:4310"

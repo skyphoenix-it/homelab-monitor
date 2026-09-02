@@ -25,12 +25,17 @@ from backend.db.repos.schema import open_db_connection as _open_db_connection
 DB_PATH = os.environ.get("DB_PATH", "/data/gpu.db")
 
 _local = threading.local()
+_connect_lock = threading.Lock()
 
 
 def connection():
     """Return this thread's SQLite connection, creating it on first call."""
     if not getattr(_local, 'conn', None):
-        _local.conn = _open_db_connection(DB_PATH)
+        # WAL negotiation writes SQLite metadata. Serialise only first-connect
+        # setup so two fresh worker threads cannot race that PRAGMA; all normal
+        # reads and writes remain connection-per-thread and concurrent.
+        with _connect_lock:
+            _local.conn = _open_db_connection(DB_PATH)
     return _local.conn
 
 

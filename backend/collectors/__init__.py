@@ -20,6 +20,7 @@ Thread-safety: ``_HEARTBEAT_LOCK`` guards ``_HEARTBEATS``.  It is never held whi
 calling into app code, so there is no lock-ordering hazard with app.py's LOCK or
 _NOTIFIER_LOCK.
 """
+import logging
 import time
 from concurrent.futures import ThreadPoolExecutor
 from backend.db.repos.samples import rollup_now as _rollup_now
@@ -156,6 +157,7 @@ def sample_once():
                     card["fan"] = round(fan)   # % of max, integral like the probe's
                 nv_gpus.append(card)
         except Exception:
+            logging.debug("NVIDIA GPU inventory probe failed", exc_info=True)
             nv_gpus = []   # no nvidia-smi / wedged driver — an AMD card may still be present
         # AMD via the amdgpu sysfs back-end — read even when NVIDIA is present, so a
         # hybrid NVIDIA+AMD box shows both vendors (issue #1). Re-index the AMD cards
@@ -227,7 +229,7 @@ def sample_once():
                     except ValueError:
                         pass
             except Exception:
-                pass
+                logging.debug("NVIDIA per-process GPU query failed", exc_info=True)
         # Aggregate the 'GPU right now' chips from EVERY card, whatever the vendor:
         # NVIDIA cards were enriched just above, AMD ones arrive already enriched
         # (amd_gpus reads clocks/perf level/cap in its per-card pass). The pooled
@@ -562,5 +564,4 @@ def brief_worker():
         except Exception as e:
             print("brief_worker error:", e, flush=True)
         time.sleep(30)
-
 

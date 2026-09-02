@@ -80,6 +80,7 @@ def _seed(cid, rows):
 
 def _wipe():
     with _app.LOCK:
+        _app.DB.execute("DELETE FROM maintenance_windows")
         _app.DB.execute("DELETE FROM uptime_checks")
         _app.DB.execute("DELETE FROM uptime_results")
         _app.DB.commit()
